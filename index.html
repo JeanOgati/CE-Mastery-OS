@@ -671,65 +671,65 @@ git push -u origin main
       kicker: "SELECTED NODE // LAYER 01",
       title: "Probability, Statistics & Linear Algebra",
       desc: "The mathematical backbone of your semester coursework and real-world engineering: modeling Gaussian white noise, Bayesian probability updates, covariance matrices, and gradient descent optimization.",
-      code: "# Gaussian Return & Volatility (Module 1)
+      code: `# Gaussian Return & Volatility (Module 1)
 import numpy as np
 returns = np.random.normal(loc=0.001, scale=0.02, size=1000)
-mu, sigma = returns.mean(), returns.std()",
+mu, sigma = returns.mean(), returns.std()`,
       mods: "Connected Modules: M1, M2, M3, M4"
     },
     dsa: {
       kicker: "SELECTED NODE // LAYER 02",
       title: "Python Vectorization & O(1) Data Structures",
       desc: "Replacing slow nested loops with C-speed NumPy arrays, O(1) circular buffers (deque) for streaming market ticks, hash maps for instant lookups, and trees/heaps for priority scheduling.",
-      code: "# O(1) Circular Sliding Window (Module 1)
+      code: `# O(1) Circular Sliding Window (Module 1)
 from collections import deque
 window = deque(maxlen=50)
-window.append(104.25)  # Drops oldest in O(1) time",
+window.append(104.25)  # Drops oldest in O(1) time`,
       mods: "Connected Modules: M1, M2, M3, M8"
     },
     ai: {
       kicker: "SELECTED NODE // LAYER 03",
       title: "Machine Learning, PyTorch & LLM RAG",
       desc: "Trained on your Google Colab Pro GPUs: predicting property rent/maintenance anomalies, classifying market regimes with Scikit-Learn & PyTorch, and querying lease/trade docs via vector RAG.",
-      code: "# Linear / Neural Inference Pipeline (M3 - M4)
+      code: `# Linear / Neural Inference Pipeline (M3 - M4)
 pred_rent = model.predict(property_features)
-prob_regime = torch.softmax(logits, dim=-1)",
+prob_regime = torch.softmax(logits, dim=-1)`,
       mods: "Connected Modules: M3, M4, M5"
     },
     api: {
       kicker: "SELECTED NODE // CLOUD GATEWAY",
       title: "FastAPI, Docker Containers & AWS / Render",
       desc: "Exposing your Python AI and math engines as clean JSON REST APIs, containerizing them identically with Docker, and deploying to Render (instant HTTPS) and AWS (EC2/RDS/IAM).",
-      code: "# FastAPI Prediction Endpoint (Module 2 - M5)
+      code: `# FastAPI Prediction Endpoint (Module 2 - M5)
 @app.post('/api/v1/signal')
 async def get_signal(tick: MarketTick):
-    return {'z_score': compute_z(tick.price)}",
+    return {'z_score': compute_z(tick.price)}`,
       mods: "Connected Modules: M1, M2, M4, M5"
     },
     quant: {
       kicker: "CAPSTONE BUILD A // FINTECH",
       title: "Quantitative Trading & Risk Engine",
       desc: "Ingests real-time OHLCV price ticks, filters noise in O(1) time, computes rolling Sharpe ratio & Bayesian win probabilities, and serves automated risk-sized signals via cloud API.",
-      code: "# Kelly / Volatility Position Sizing
-kelly_fraction = (win_prob * payoff - (1 - win_prob)) / payoff",
+      code: `# Kelly / Volatility Position Sizing
+kelly_fraction = (win_prob * payoff - (1 - win_prob)) / payoff`,
       mods: "Connected Modules: M1, M2, M3, M5, M8"
     },
     meme: {
       kicker: "CAPSTONE BUILD B // ENTERPRISE",
       title: "MEME Office Property Management System",
       desc: "Scales your task/property tracker into a full enterprise platform: PostgreSQL relational ledger for units & leases, AI rent/maintenance predictor, and C# (.NET) / Java Spring microservices.",
-      code: "-- PostgreSQL Indexed Lease Query (Module 6)
+      code: `-- PostgreSQL Indexed Lease Query (Module 6)
 SELECT unit_id, SUM(amount) FROM rent_ledger
-WHERE status = 'PAID' GROUP BY unit_id;",
+WHERE status = 'PAID' GROUP BY unit_id;`,
       mods: "Connected Modules: M2, M3, M5, M6, M7"
     },
     systems: {
       kicker: "SELECTED NODE // LAYER 04",
       title: "CE Systems: SQL, C# (.NET), Java & OS Architecture",
       desc: "Completing your Computer Engineering mastery: B-Tree database indexing, strongly-typed C# & Java enterprise backends, JVM/CLR memory models, multithreading, and TCP/WebSocket networking.",
-      code: "// C# (.NET) / Java Enterprise Decimal Precision
+      code: `// C# (.NET) / Java Enterprise Decimal Precision
 decimal monthlyRent = 4250.00m;
-Console.WriteLine($"Ledger Verified: {monthlyRent:C}");",
+Console.WriteLine($"Ledger Verified: {monthlyRent:C}");`,
       mods: "Connected Modules: M6, M7, M8"
     }
   };
