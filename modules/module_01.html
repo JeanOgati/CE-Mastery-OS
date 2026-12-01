@@ -3,13 +3,13 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>Module 01 // Vectorized Compute, Gaussian Probability, O(1) Buffers & REST/JSON</title>
+<title>Module 01 [Deep Edition] // Vectorized Compute, Welford Probability, O(1) Ring Buffers & Wire Protocols</title>
 <style>
   :root {
-    --bg: #070a12;
-    --grid: rgba(56, 189, 248, 0.04);
-    --panel: rgba(15, 23, 42, 0.88);
-    --card: rgba(30, 41, 59, 0.65);
+    --bg: #060911;
+    --grid: rgba(56, 189, 248, 0.035);
+    --panel: rgba(13, 20, 36, 0.92);
+    --card: rgba(24, 35, 56, 0.72);
     --border: rgba(148, 163, 184, 0.16);
     --glow: rgba(56, 189, 248, 0.45);
     --text: #f1f5f9;
@@ -28,40 +28,40 @@
     background-image:
       linear-gradient(var(--grid) 1px, transparent 1px),
       linear-gradient(90deg, var(--grid) 1px, transparent 1px),
-      radial-gradient(circle at 12% 15%, rgba(56, 189, 248, 0.12), transparent 42%),
-      radial-gradient(circle at 88% 82%, rgba(245, 158, 11, 0.09), transparent 45%);
-    background-size: 36px 36px, 36px 36px, 100% 100%, 100% 100%;
+      radial-gradient(circle at 10% 10%, rgba(56, 189, 248, 0.11), transparent 40%),
+      radial-gradient(circle at 90% 85%, rgba(167, 139, 250, 0.09), transparent 45%);
+    background-size: 32px 32px, 32px 32px, 100% 100%, 100% 100%;
     color: var(--text);
     font-family: var(--sans);
     min-height: 100vh;
     display: flex;
     flex-direction: column;
-    line-height: 1.6;
+    line-height: 1.65;
   }
 
   .topbar {
-    backdrop-filter: blur(14px);
-    background: rgba(7, 10, 18, 0.88);
+    backdrop-filter: blur(16px);
+    background: rgba(6, 9, 17, 0.92);
     border-bottom: 1px solid var(--border);
-    padding: 0.85rem 2rem;
+    padding: 0.8rem 1.75rem;
     display: flex;
     flex-wrap: wrap;
     justify-content: space-between;
     align-items: center;
-    gap: 1rem;
+    gap: 0.85rem;
     position: sticky;
     top: 0;
     z-index: 50;
   }
-  .brand-title { font-weight: 800; font-size: 1.08rem; letter-spacing: -0.02em; }
-  .brand-sub { font-family: var(--mono); font-size: 0.72rem; color: var(--amber); }
+  .brand-title { font-weight: 800; font-size: 1.02rem; letter-spacing: -0.02em; }
+  .brand-sub { font-family: var(--mono); font-size: 0.7rem; color: var(--amber); }
 
   .slide-nav {
     display: flex;
-    gap: 0.4rem;
-    background: rgba(15, 23, 42, 0.92);
-    padding: 0.35rem;
-    border-radius: 12px;
+    gap: 0.35rem;
+    background: rgba(15, 23, 42, 0.95);
+    padding: 0.3rem;
+    border-radius: 10px;
     border: 1px solid var(--border);
     overflow-x: auto;
   }
@@ -70,35 +70,36 @@
     border: 1px solid transparent;
     color: var(--muted);
     font-family: var(--mono);
-    font-size: 0.74rem;
+    font-size: 0.72rem;
     font-weight: 600;
-    padding: 0.45rem 0.85rem;
-    border-radius: 8px;
+    padding: 0.42rem 0.78rem;
+    border-radius: 7px;
     cursor: pointer;
     white-space: nowrap;
-    transition: 0.2s;
+    transition: 0.18s;
   }
   .slide-btn:hover { color: var(--text); }
   .slide-btn.active {
-    background: linear-gradient(135deg, rgba(56,189,248,0.2), rgba(167,139,250,0.18));
+    background: linear-gradient(135deg, rgba(56,189,248,0.22), rgba(167,139,250,0.2));
     color: var(--cyan);
     border-color: var(--glow);
   }
 
+  .actions-bar { display: flex; gap: 0.5rem; align-items: center; }
   .chip-btn {
     background: var(--card);
     border: 1px solid var(--border);
     color: var(--text);
     font-family: var(--mono);
-    font-size: 0.76rem;
-    padding: 0.45rem 0.85rem;
+    font-size: 0.74rem;
+    padding: 0.44rem 0.82rem;
     border-radius: 8px;
     cursor: pointer;
     text-decoration: none;
     display: inline-flex;
     align-items: center;
-    gap: 0.4rem;
-    transition: 0.2s;
+    gap: 0.38rem;
+    transition: 0.18s;
   }
   .chip-btn:hover { border-color: var(--amber); color: var(--amber); }
   .chip-btn.primary {
@@ -107,56 +108,75 @@
     font-weight: 700;
     border: none;
   }
+  .chip-btn.studio {
+    background: linear-gradient(135deg, rgba(245,158,11,0.22), rgba(16,185,129,0.2));
+    border-color: rgba(245,158,11,0.5);
+    color: #fde68a;
+    font-weight: 700;
+  }
 
   main {
-    max-width: 1360px;
+    max-width: 1420px;
     width: 100%;
     margin: 0 auto;
-    padding: 1.75rem 2rem 3rem;
+    padding: 1.65rem 1.75rem 3.5rem;
     flex: 1;
   }
-  .slide { display: none; animation: fadeIn 0.25s ease; }
+  .slide { display: none; animation: fadeIn 0.22s ease; }
   .slide.active { display: block; }
-  @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: translateY(0); } }
 
-  .kicker { font-family: var(--mono); font-size: 0.75rem; color: var(--amber); text-transform: uppercase; letter-spacing: 0.08em; }
+  .kicker { font-family: var(--mono); font-size: 0.74rem; color: var(--amber); text-transform: uppercase; letter-spacing: 0.08em; }
   .title {
-    font-size: 1.8rem;
+    font-size: 1.75rem;
     font-weight: 800;
     letter-spacing: -0.03em;
-    margin: 0.25rem 0 1.25rem;
+    margin: 0.2rem 0 1.2rem;
     background: linear-gradient(90deg, #ffffff, #94a3b8);
     -webkit-background-clip: text;
     -webkit-text-fill-color: transparent;
   }
 
-  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 1.4rem; margin-bottom: 1.4rem; }
-  @media (max-width: 940px) { .grid-2 { grid-template-columns: 1fr; } }
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 1.35rem; margin-bottom: 1.35rem; }
+  .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.15rem; margin-bottom: 1.35rem; }
+  @media (max-width: 1024px) { .grid-2, .grid-3 { grid-template-columns: 1fr; } }
 
   .glass {
     background: var(--panel);
     backdrop-filter: blur(12px);
     border: 1px solid var(--border);
-    border-radius: 16px;
-    padding: 1.4rem;
-    margin-bottom: 1.35rem;
+    border-radius: 15px;
+    padding: 1.35rem;
+    margin-bottom: 1.3rem;
   }
-  .glass h3 { font-size: 1.05rem; margin-bottom: 0.75rem; color: var(--cyan); display: flex; align-items: center; gap: 0.5rem; }
+  .glass h3 { font-size: 1.04rem; margin-bottom: 0.7rem; color: var(--cyan); display: flex; align-items: center; gap: 0.5rem; }
+  .glass h4 { font-size: 0.9rem; margin: 0.85rem 0 0.4rem; color: var(--amber); font-family: var(--mono); }
 
-  .formula-box {
+  .proof-box {
     background: #04060c;
     border: 1px solid rgba(245, 158, 11, 0.35);
     border-left: 4px solid var(--amber);
     border-radius: 10px;
-    padding: 0.9rem 1.1rem;
+    padding: 0.95rem 1.15rem;
     font-family: var(--mono);
-    font-size: 0.88rem;
+    font-size: 0.82rem;
     color: #fde68a;
+    margin: 0.75rem 0;
+    line-height: 1.65;
+  }
+  .warn-box {
+    background: rgba(244, 63, 94, 0.08);
+    border: 1px solid rgba(244, 63, 94, 0.35);
+    border-left: 4px solid var(--rose);
+    border-radius: 10px;
+    padding: 0.85rem 1.05rem;
+    font-size: 0.84rem;
+    color: #fecdd3;
     margin: 0.75rem 0;
   }
 
   .ide-box {
-    background: #04060c;
+    background: #03050a;
     border: 1px solid var(--border);
     border-radius: 10px;
     overflow: hidden;
@@ -164,68 +184,82 @@
   }
   .ide-head {
     background: #0f172a;
-    padding: 0.45rem 0.9rem;
+    padding: 0.42rem 0.9rem;
     font-family: var(--mono);
-    font-size: 0.72rem;
+    font-size: 0.71rem;
     color: var(--muted);
     border-bottom: 1px solid var(--border);
     display: flex;
     justify-content: space-between;
   }
   pre {
-    padding: 0.95rem 1.1rem;
+    padding: 0.9rem 1.05rem;
     font-family: var(--mono);
-    font-size: 0.8rem;
+    font-size: 0.78rem;
     color: #e2e8f0;
     overflow-x: auto;
-    line-height: 1.5;
+    line-height: 1.52;
   }
   .term-out {
     background: #020408;
     border-top: 1px dashed var(--border);
-    padding: 0.7rem 1.1rem;
+    padding: 0.68rem 1.05rem;
     font-family: var(--mono);
-    font-size: 0.76rem;
+    font-size: 0.75rem;
     color: var(--emerald);
   }
 
-  table { width: 100%; border-collapse: collapse; font-size: 0.84rem; margin: 0.5rem 0; }
-  th, td { padding: 0.68rem 0.8rem; text-align: left; border-bottom: 1px solid var(--border); }
-  th { font-family: var(--mono); font-size: 0.72rem; color: var(--amber); text-transform: uppercase; background: rgba(15,23,42,0.7); }
-  td code { font-family: var(--mono); color: var(--cyan); background: rgba(56,189,248,0.1); padding: 0.12rem 0.35rem; border-radius: 4px; }
+  table { width: 100%; border-collapse: collapse; font-size: 0.82rem; margin: 0.5rem 0; }
+  th, td { padding: 0.62rem 0.75rem; text-align: left; border-bottom: 1px solid var(--border); vertical-align: top; }
+  th { font-family: var(--mono); font-size: 0.71rem; color: var(--amber); text-transform: uppercase; background: rgba(15,23,42,0.75); }
+  td code { font-family: var(--mono); color: var(--cyan); background: rgba(56,189,248,0.1); padding: 0.1rem 0.32rem; border-radius: 4px; }
 
-  /* INTERACTIVE SIMULATOR */
+  /* INTERACTIVE CONTROLS */
   .sim-controls { display: flex; flex-wrap: wrap; gap: 1rem; align-items: center; margin-bottom: 1rem; }
   .sim-stat {
     background: var(--card);
     border: 1px solid var(--border);
-    border-radius: 10px;
-    padding: 0.65rem 1rem;
+    border-radius: 9px;
+    padding: 0.6rem 0.95rem;
     font-family: var(--mono);
-    font-size: 0.82rem;
+    font-size: 0.8rem;
+  }
+  input[type="text"], textarea, select {
+    background: #050811;
+    border: 1px solid var(--border);
+    color: var(--text);
+    border-radius: 8px;
+    padding: 0.55rem 0.75rem;
+    font-family: var(--mono);
+    font-size: 0.8rem;
+    width: 100%;
+  }
+  input[type="text"]:focus, textarea:focus, select:focus {
+    outline: none;
+    border-color: var(--cyan);
   }
 
   /* QUIZ ENGINE */
-  .quiz-filter { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-bottom: 1.25rem; }
+  .quiz-filter { display: flex; flex-wrap: wrap; gap: 0.45rem; margin-bottom: 1.15rem; }
   .q-card {
     background: var(--card);
     border: 1px solid var(--border);
     border-radius: 12px;
-    padding: 1.15rem 1.3rem;
-    margin-bottom: 1rem;
+    padding: 1.1rem 1.25rem;
+    margin-bottom: 0.95rem;
   }
-  .q-meta { font-family: var(--mono); font-size: 0.72rem; color: var(--violet); margin-bottom: 0.35rem; }
-  .q-text { font-weight: 600; font-size: 0.96rem; margin-bottom: 0.8rem; }
-  .opt-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 0.55rem; }
-  @media (max-width: 720px) { .opt-grid { grid-template-columns: 1fr; } }
+  .q-meta { font-family: var(--mono); font-size: 0.71rem; color: var(--violet); margin-bottom: 0.3rem; display: flex; justify-content: space-between; }
+  .q-text { font-weight: 600; font-size: 0.94rem; margin-bottom: 0.75rem; white-space: pre-line; }
+  .opt-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 0.5rem; }
+  @media (max-width: 760px) { .opt-grid { grid-template-columns: 1fr; } }
   .opt-btn {
-    background: #070b14;
+    background: #060a13;
     border: 1px solid var(--border);
     color: var(--text);
     text-align: left;
-    padding: 0.65rem 0.9rem;
+    padding: 0.62rem 0.85rem;
     border-radius: 8px;
-    font-size: 0.85rem;
+    font-size: 0.83rem;
     cursor: pointer;
     transition: 0.15s;
   }
@@ -233,14 +267,36 @@
   .opt-btn.correct { background: rgba(16, 185, 129, 0.18); border-color: var(--emerald); color: #a7f3d0; }
   .opt-btn.wrong { background: rgba(244, 63, 94, 0.18); border-color: var(--rose); color: #fecdd3; }
   .q-exp {
-    margin-top: 0.75rem;
-    padding: 0.7rem 0.9rem;
+    margin-top: 0.7rem;
+    padding: 0.68rem 0.88rem;
     border-radius: 8px;
-    background: rgba(15, 23, 42, 0.9);
+    background: rgba(15, 23, 42, 0.92);
     border-left: 3px solid var(--cyan);
-    font-size: 0.83rem;
+    font-size: 0.82rem;
     color: var(--muted);
     display: none;
+  }
+
+  /* KNOWLEDGE STUDIO DRAWER */
+  .drawer-backdrop {
+    position: fixed; inset: 0; background: rgba(0,0,0,0.68); backdrop-filter: blur(4px);
+    display: none; z-index: 90;
+  }
+  .drawer-backdrop.open { display: block; }
+  .studio-drawer {
+    position: fixed; top: 0; right: -560px; width: 100%; max-width: 540px; height: 100vh;
+    background: #090e1a; border-left: 1px solid var(--border); z-index: 100;
+    padding: 1.5rem; overflow-y: auto; transition: right 0.25s ease;
+    display: flex; flex-direction: column; gap: 1rem;
+  }
+  .studio-drawer.open { right: 0; }
+  .custom-note-card {
+    background: rgba(167, 139, 250, 0.08);
+    border: 1px solid rgba(167, 139, 250, 0.35);
+    border-left: 4px solid var(--violet);
+    border-radius: 12px;
+    padding: 1.15rem 1.3rem;
+    margin-bottom: 1.15rem;
   }
 
   .footer-nav {
@@ -256,280 +312,557 @@
 
 <header class="topbar">
   <div>
-    <div class="brand-title">MODULE 01 // VECTORIZED COMPUTE, PROBABILITY &amp; O(1) BUFFERS</div>
-    <div class="brand-sub">PYTHON/NUMPY • GAUSSIAN STATS • BIG-O &amp; DEQUE • REST/JSON TELEMETRY</div>
+    <div class="brand-title">MODULE 01 [DEEP EDITION] // MEMORY, WELFORD STATS, RING BUFFERS &amp; WIRE PROTOCOLS</div>
+    <div class="brand-sub">C-CONTIGUOUS STRIDES • FIRST-PRINCIPLES PROOFS • BITWISE O(1) DEQUE • TCP/HTTP/JSON</div>
   </div>
 
   <nav class="slide-nav">
-    <button class="slide-btn active" onclick="goSlide(0)">01 // NUMPY &amp; VECTORS</button>
-    <button class="slide-btn" onclick="goSlide(1)">02 // GAUSSIAN MATH</button>
-    <button class="slide-btn" onclick="goSlide(2)">03 // O(1) BUFFERS &amp; JSON</button>
-    <button class="slide-btn" onclick="goSlide(3)">04 // LIVE SIMULATOR</button>
-    <button class="slide-btn" onclick="goSlide(4)">05 // MULTI-SUBJECT QUIZ</button>
+    <button class="slide-btn active" onclick="goSlide(0)">01 // MEMORY &amp; SIMD</button>
+    <button class="slide-btn" onclick="goSlide(1)">02 // PROOFS &amp; WELFORD</button>
+    <button class="slide-btn" onclick="goSlide(2)">03 // RING BUFFER &amp; WIRE</button>
+    <button class="slide-btn" onclick="goSlide(3)">04 // DUAL LABS</button>
+    <button class="slide-btn" onclick="goSlide(4)">05 // MASTERY BANK (24+)</button>
   </nav>
 
-  <a class="chip-btn" href="../index.html">← Hub</a>
+  <div class="actions-bar">
+    <button class="chip-btn studio" onclick="toggleStudio(true)">+ Knowledge Studio</button>
+    <a class="chip-btn" href="../index.html">← Hub</a>
+  </div>
 </header>
 
 <main>
-  <!-- SLIDE 01: PYTHON & NUMPY VECTORIZATION -->
+  <!-- ===================================================================== -->
+  <!-- SLIDE 01: PYTHON INTERNALS, C-STRIDES, SIMD & BROADCASTING            -->
+  <!-- ===================================================================== -->
   <section class="slide active" id="slide-0">
-    <div class="kicker">Pillar 01 // Python &amp; High-Speed Numerical Compute</div>
-    <h1 class="title">Why NumPy Vectorization Replaces Loops in AI &amp; Trading</h1>
+    <div class="kicker">Pillar 01 // Systems-Level Python &amp; NumPy Memory Architecture</div>
+    <h1 class="title">Byte-Level Memory Layout, Stride Arithmetic, SIMD &amp; Broadcasting</h1>
 
     <div class="grid-2">
       <div class="glass">
-        <h3>1. Memory Layout: Python List vs. NumPy ndarray</h3>
-        <p style="font-size:0.88rem; color:var(--muted); margin-bottom:0.8rem;">
-          A standard Python <code>list</code> stores scattered pointers to boxed objects in RAM, forcing the CPU to check types on every iteration. A NumPy <code>ndarray</code> packs homogeneous 64-bit floats in a <strong>contiguous C memory block</strong>, enabling <strong>SIMD</strong> (Single Instruction, Multiple Data) CPU vector instructions—running 50× to 100× faster.
+        <h3>1. Hardware Reality: PyObject Pointer Chasing vs. C-Contiguous Strides</h3>
+        <p style="font-size:0.86rem; color:var(--muted); margin-bottom:0.75rem;">
+          In CPython, every <code>float</code> is a heap-allocated <code>PyFloatObject</code> (24 bytes: 8-byte reference count + 8-byte type pointer + 8-byte IEEE-754 double). A Python <code>list</code> of 1,000,000 floats stores <strong>8 MB of 64-bit pointers</strong> scattered across RAM, pointing to <strong>24 MB of boxed objects</strong>. Iterating over it causes constant <strong>CPU L1/L2 cache misses</strong> and dynamic type-dispatch overhead.
+        </p>
+        <p style="font-size:0.86rem; color:var(--muted); margin-bottom:0.75rem;">
+          By contrast, a NumPy <code>ndarray</code> of <code>dtype=np.float64</code> allocates a single <strong>8 MB contiguous C buffer</strong>. The CPU prefetcher loads 64-byte cache lines (8 consecutive doubles per fetch) directly into <strong>256-bit AVX2 / 512-bit AVX-512 SIMD registers</strong>, executing 4 to 8 floating-point additions in a single clock cycle.
+        </p>
+
+        <h4>Exact Stride Addressing Formula (How NumPy Finds Element [i, j])</h4>
+        <div class="proof-box">
+          Memory_Address(A[i, j]) = Base_Ptr + (i · strides[0]) + (j · strides[1])<br><br>
+          Example: Matrix A of shape (4, 3), dtype=float64 (8 bytes/item):<br>
+          • Row-major (C-order): strides = (3 × 8, 8) = (24 bytes, 8 bytes)<br>
+          • Transpose A.T:       strides = (8 bytes, 24 bytes)  [ZERO-COPY VIEW!]<br>
+          • Slicing A[::2, :]:   strides = (48 bytes, 8 bytes)  [ZERO-COPY VIEW!]
+        </div>
+      </div>
+
+      <div class="glass">
+        <h3>2. Formal Broadcasting Rules &amp; Zero-Copy Traps</h3>
+        <p style="font-size:0.86rem; color:var(--muted); margin-bottom:0.65rem;">
+          When operating on two arrays <code>A</code> and <code>B</code>, NumPy aligns their <code>.shape</code> tuples from <strong>right to left</strong>. Two dimensions are compatible if and only if:
+          (a) they are equal, OR (b) one of them is <code>1</code> (which is stretched virtually by setting its stride to <code>0 bytes</code>—no RAM is duplicated!).
         </p>
         <table>
           <thead>
-            <tr><th>Symbol / Syntax</th><th>Meaning &amp; Shape Effect</th></tr>
+            <tr><th>Array A Shape</th><th>Array B Shape</th><th>Output Shape</th><th>Stride / Memory Behavior</th></tr>
           </thead>
           <tbody>
-            <tr><td><code>arr.shape</code></td><td>Tuple of dimensions: <code>(100,)</code> is 1D; <code>(100, 4)</code> is 100 rows × 4 cols.</td></tr>
-            <tr><td><code>arr.ndim</code> / <code>arr.dtype</code></td><td>Number of axes (1, 2, 3...) and data type (<code>float64</code>, <code>int32</code>).</td></tr>
-            <tr><td><code>axis=0</code> vs <code>axis=1</code></td><td><code>axis=0</code> collapses down rows (column stats); <code>axis=1</code> across columns (row stats).</td></tr>
-            <tr><td><code>arr[:, np.newaxis]</code></td><td>Promotes 1D shape <code>(3,)</code> into 2D column vector <code>(3, 1)</code> for broadcasting.</td></tr>
+            <tr><td><code>(4, 3)</code></td><td><code>(3,)</code> &rarr; <code>(1, 3)</code></td><td><code>(4, 3)</code></td><td>B's axis-0 stride becomes <code>0</code>; repeats across all 4 rows.</td></tr>
+            <tr><td><code>(4, 1)</code></td><td><code>(1, 3)</code></td><td><code>(4, 3)</code></td><td>Outer-product grid without allocating intermediate copies.</td></tr>
+            <tr><td><code>(4, 3)</code></td><td><code>(4,)</code> &rarr; <code>(1, 4)</code></td><td><strong>ValueError</strong></td><td>Trailing dims <code>3 != 4</code>; requires <code>B[:, np.newaxis]</code> &rarr; <code>(4, 1)</code>.</td></tr>
+            <tr><td><code>A = np.array([1,2])</code></td><td><code>A.T</code></td><td><code>(2,)</code></td><td><strong>Trap:</strong> Transposing a 1D array is a no-op! Use <code>A[:, None]</code> for <code>(2, 1)</code>.</td></tr>
           </tbody>
         </table>
-      </div>
 
-      <div class="glass">
-        <h3>2. Broadcasting &amp; Vectorized Pricing / Telemetry</h3>
-        <p style="font-size:0.88rem; color:var(--muted);">
-          <strong>Broadcasting</strong> lets NumPy stretch a smaller array or scalar across a larger array without copying memory. Here is how you compute percentage returns and normalize a multi-asset or multi-sensor matrix in 3 lines:
-        </p>
         <div class="ide-box">
-          <div class="ide-head"><span>vector_pipeline.py</span><span>NumPy 2.x</span></div>
+          <div class="ide-head"><span>memory_strides_lab.py</span><span>Zero-Copy Views vs. Copies</span></div>
 <pre>import numpy as np
 
-# 3 time-steps (rows) x 2 assets/sensors (cols)
-prices = np.array([
-    [100.0, 200.0],
-    [102.0, 198.0],
-    [105.0, 204.0]
-])
+A = np.arange(12, dtype=np.float64).reshape(4, 3)
+B = A.T                  # Zero-copy view: swaps strides (24, 8) -> (8, 24)
+C = A[1:3, :]            # Zero-copy view: shares underlying C buffer
 
-# Vectorized step-to-step percentage return
-returns = (prices[1:] - prices[:-1]) / prices[:-1]
+print("A strides:", A.strides, "| B strides:", B.strides)
+print("Shares memory (B with A):", np.shares_memory(A, B))
 
-# Column-wise mean (axis=0) &amp; Z-score via broadcasting
-col_mean = returns.mean(axis=0)
-col_std  = returns.std(axis=0)
-z_scores = (returns - col_mean) / col_std
-
-print("Returns:
-", np.round(returns, 4))
-print("Z-scores:
-", np.round(z_scores, 2))</pre>
-          <div class="term-out">Returns:<br> [[ 0.02   -0.01  ]<br>  [ 0.0294  0.0303]]<br>Z-scores:<br> [[-1. -1.]<br>  [ 1.  1.]]</div>
+# Modifying C mutates A in-place because shares_memory is True!
+C[0, 0] = 999.0
+print("A[1, 0] after mutating C[0, 0]:", A[1, 0])</pre>
+          <div class="term-out">A strides: (24, 8) | B strides: (8, 24)<br>Shares memory (B with A): True<br>A[1, 0] after mutating C[0, 0]: 999.0</div>
         </div>
       </div>
     </div>
 
+    <div id="custom-zone-0"></div>
+
     <div class="footer-nav">
-      <a class="chip-btn" href="../index.html">← Master Control Centre</a>
-      <button class="chip-btn primary" onclick="goSlide(1)">Next: Gaussian Probability &amp; Covariance →</button>
+      <a class="chip-btn" href="../index.html">&larr; Master Control Centre</a>
+      <button class="chip-btn primary" onclick="goSlide(1)">Next: First-Principles Proofs &amp; Welford's Algorithm &rarr;</button>
     </div>
   </section>
 
-  <!-- SLIDE 02: PROBABILITY & STATISTICS -->
+  <!-- ===================================================================== -->
+  <!-- SLIDE 02: FIRST-PRINCIPLES PROOFS & NUMERICAL STABILITY               -->
+  <!-- ===================================================================== -->
   <section class="slide" id="slide-1">
-    <div class="kicker">Pillar 02 // Probability &amp; Statistical Signal Theory</div>
-    <h1 class="title">Random Variables, Gaussian Noise, Variance &amp; Covariance</h1>
+    <div class="kicker">Pillar 02 // Statistical Signal Theory &amp; Floating-Point Numerical Analysis</div>
+    <h1 class="title">First-Principles Variance Proofs, Catastrophic Cancellation &amp; Welford's Algorithm</h1>
 
     <div class="grid-2">
       <div class="glass">
-        <h3>1. Core Formulas for Coursework &amp; Risk Engines</h3>
-        <p style="font-size:0.86rem; color:var(--muted);">
-          Whether modeling noisy temperature readings on an Arduino sensor or daily percentage returns of a stock, real-world measurements fluctuate around a true signal according to a <strong>Gaussian (Normal) Distribution</strong> $\mathcal{N}(\mu, \sigma^2)$:
-        </p>
-        <div class="formula-box">
-          Expected Value (Mean):  μ = (1/N) · Σ xᵢ<br>
-          Variance:               σ² = (1/N) · Σ (xᵢ - μ)²<br>
-          Standard Deviation:     σ = √(σ²)<br>
-          Standard Error (Mean):  σ_mean = σ / √k   (Law of Large Numbers)
-        </div>
+        <h3>1. First-Principles Algebraic Proofs</h3>
         <p style="font-size:0.85rem; color:var(--muted);">
-          <strong>Why $\sigma / \sqrt{k}$ matters:</strong> Averaging $k = 100$ noisy samples cuts random measurement noise by $\sqrt{100} = 10	imes$. In trading, a <strong>Z-score</strong> $z = (x - \mu)/\sigma$ measures how many standard deviations away an event is ($|z| &gt; 2$ occurs less than 5% of the time under normality).
+          Understanding why statistical estimators work prevents subtle bugs when designing financial risk engines or embedded sensor filters:
         </p>
+        <div class="proof-box">
+          <strong>Proof 1 — Computational Variance Identity:</strong><br>
+          σ² = E[(X - μ)²] = E[X² - 2μX + μ²]<br>
+             = E[X²] - 2μ·E[X] + μ² = E[X²] - 2μ² + μ² = E[X²] - (E[X])²<br><br>
+          <strong>Proof 2 — Noise Reduction via Sample Mean (X̄ = (1/k) Σ Xᵢ):</strong><br>
+          Assuming independent, identically distributed (i.i.d.) noise Var(Xᵢ) = σ²:<br>
+          Var(X̄) = Var((1/k) Σ Xᵢ) = (1/k²) · Σ Var(Xᵢ) = (1/k²) · (k·σ²) = σ² / k<br>
+          &rArr; Standard Error: SD(X̄) = √(σ² / k) = σ / √k<br><br>
+          <strong>Proof 3 — Bessel's Correction (Why Sample Variance Divides by N - 1):</strong><br>
+          Using sample mean x̄ instead of true population mean μ underestimates variance<br>
+          by factor (N - 1)/N because Σ(xᵢ - x̄)² &le; Σ(xᵢ - μ)². Dividing by (N - 1)<br>
+          produces an unbiased estimator: E[s²] = σ² (in NumPy: np.var(x, ddof=1)).
+        </div>
+
+        <div class="warn-box">
+          <strong>Numerical Stability Trap (Catastrophic Cancellation):</strong><br>
+          Never compute streaming variance via <code>(Σ xᵢ² / N) - (Σ xᵢ / N)²</code>! In IEEE-754 64-bit floating point (53 bits of significand &approx; 15–17 decimal digits), if prices hover around <code>100,000.00 ± 0.01</code>, <code>Σ xᵢ²</code> and <code>(Σ xᵢ)² / N</code> agree in their top 14 digits. Subtracting them wipes out precision and can even yield a <strong>negative variance</strong>!
+        </div>
       </div>
 
       <div class="glass">
-        <h3>2. Covariance Matrix &amp; Multivariate Normal</h3>
-        <p style="font-size:0.86rem; color:var(--muted);">
-          When tracking two variables together (e.g., <em>Asset A vs. Asset B</em>, or <em>Building Occupancy vs. Maintenance Tickets</em>), the <strong>Covariance Matrix $\Sigma$</strong> captures both individual variance (diagonal) and joint movement (off-diagonal):
+        <h3>2. Welford's O(1) Numerically Stable Online Variance &amp; Covariance</h3>
+        <p style="font-size:0.85rem; color:var(--muted);">
+          <strong>Welford's Algorithm (1962)</strong> updates running mean $\mu_n$ and sum-of-squared-deviations $M_{2,n} = \sum_{i=1}^n (x_i - \mu_n)^2$ in a single pass using small deltas $(x_n - \mu_{n-1})$, completely eliminating catastrophic cancellation:
         </p>
         <div class="ide-box">
-          <div class="ide-head"><span>gaussian_cov.py</span><span>Probability Lab</span></div>
-<pre>import numpy as np
+          <div class="ide-head"><span>welford_online_stats.py</span><span>O(1) Time • O(1) Space • IEEE-754 Safe</span></div>
+<pre>import math
+import numpy as np
 
-rng = np.random.default_rng(seed=42)
+class WelfordTracker:
+    def __init__(self):
+        self.n = 0
+        self.mean = 0.0
+        self.M2 = 0.0
 
-# Simulate 1,000 correlated pairs: mean=[0, 0]
-cov_matrix = [[1.0, 0.8],
-              [0.8, 1.0]]
-samples = rng.multivariate_normal([0, 0], cov_matrix, size=1000)
+    def update(self, x: float) -> tuple[float, float, float]:
+        self.n += 1
+        delta = x - self.mean
+        self.mean += delta / self.n
+        delta2 = x - self.mean
+        self.M2 += delta * delta2
 
-# Empirical covariance &amp; correlation
-emp_cov  = np.cov(samples, rowvar=False)
-emp_corr = np.corrcoef(samples, rowvar=False)
+        if self.n &lt; 2:
+            return self.mean, 0.0, 0.0
+        variance = self.M2 / (self.n - 1)   # Unbiased sample variance (ddof=1)
+        std = math.sqrt(variance)
+        z_score = (x - self.mean) / std if std &gt; 0 else 0.0
+        return self.mean, std, z_score
 
-print("Empirical Covariance:
-", np.round(emp_cov, 3))
-print("Correlation r:", round(emp_corr[0, 1], 3))</pre>
-          <div class="term-out">Empirical Covariance:<br> [[0.961 0.768]<br>  [0.768 0.974]]<br>Correlation r: 0.794</div>
+# Stress test with huge offset (1e9) where naive E[X^2]-E[X]^2 fails
+data = [1e9 + 2.0, 1e9 + 4.0, 1e9 + 4.0, 1e9 + 4.0, 1e9 + 5.0, 1e9 + 5.0, 1e9 + 7.0, 1e9 + 9.0]
+tracker = WelfordTracker()
+for val in data:
+    mu, sigma, z = tracker.update(val)
+
+print(f"Welford Std (ddof=1): {sigma:.6f}")
+print(f"NumPy   Std (ddof=1): {np.std(data, ddof=1):.6f}")</pre>
+          <div class="term-out">Welford Std (ddof=1): 2.138090<br>NumPy   Std (ddof=1): 2.138090</div>
         </div>
       </div>
     </div>
 
+    <div id="custom-zone-1"></div>
+
     <div class="footer-nav">
-      <button class="chip-btn" onclick="goSlide(0)">← Previous: NumPy Vectors</button>
-      <button class="chip-btn primary" onclick="goSlide(2)">Next: O(1) Algorithms &amp; REST JSON →</button>
+      <button class="chip-btn" onclick="goSlide(0)">&larr; Previous: Memory &amp; SIMD</button>
+      <button class="chip-btn primary" onclick="goSlide(2)">Next: Bitwise Ring Buffers &amp; TCP/HTTP Wire Protocols &rarr;</button>
     </div>
   </section>
 
-  <!-- SLIDE 03: ALGORITHMS (BIG-O) & CLOUD/REST JSON -->
+  <!-- ===================================================================== -->
+  <!-- SLIDE 03: ALGORITHMS, BITWISE RING BUFFERS & NETWORK WIRE PROTOCOLS   -->
+  <!-- ===================================================================== -->
   <section class="slide" id="slide-2">
-    <div class="kicker">Pillars 03 &amp; 04 // Data Structures, Big-O &amp; API Schemas</div>
-    <h1 class="title">O(1) Circular Buffers &amp; Cloud JSON Telemetry Contracts</h1>
+    <div class="kicker">Pillars 03 &amp; 04 // Low-Level Data Structures &amp; Network Stack Internals</div>
+    <h1 class="title">Power-of-2 Bitwise Ring Buffers &amp; TCP/IP &rarr; HTTP/JSON Wire Frames</h1>
 
     <div class="grid-2">
       <div class="glass">
-        <h3>1. Algorithms &amp; DSA: O(k) Naive List vs. O(1) Deque</h3>
-        <p style="font-size:0.86rem; color:var(--muted); margin-bottom:0.65rem;">
-          Suppose you maintain a moving average over the last $k = 10,000$ market ticks. Re-summing a Python list every tick takes <strong>$O(k)$ time</strong> (10,000 operations per tick). Using a fixed-capacity <strong>Circular Buffer</strong> (<code>collections.deque(maxlen=k)</code>) with a running sum updates in <strong>$O(1)$ constant time</strong> (2 operations per tick):
+        <h3>1. Hardware-Accelerated Ring Buffer (Modulo vs. Bitwise AND)</h3>
+        <p style="font-size:0.85rem; color:var(--muted); margin-bottom:0.65rem;">
+          On microcontrollers (AVR/ARM Cortex-M) and ultra-low-latency trading engines, integer division/modulo (<code>idx % k</code>) takes <strong>15–40 CPU clock cycles</strong>. If you choose window capacity $k = 2^m$ (e.g., $k = 8, 16, 64, 1024$), wrapping the pointer reduces to a <strong>single-cycle bitwise AND</strong>: <code>(idx + 1) &amp; (k - 1)</code>.
         </p>
+        <table>
+          <thead>
+            <tr><th>Operation</th><th>Python <code>list.pop(0)</code></th><th><code>collections.deque</code></th><th>Power-of-2 Static Ring</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>Push / Evict Time</td><td>$O(k)$ (shifts $k-1$ pointers)</td><td>$O(1)$ amortized</td><td><strong>$O(1)$ strict deterministic</strong></td></tr>
+            <tr><td>Wrap-Around Cost</td><td>N/A</td><td>C pointer dereference</td><td><strong>1 CPU cycle (<code>&amp; mask</code>)</strong></td></tr>
+            <tr><td>Heap Allocations</td><td>Dynamic resize spikes</td><td>64-item C block allocs</td><td><strong>Zero heap allocs after init</strong></td></tr>
+          </tbody>
+        </table>
         <div class="ide-box">
-          <div class="ide-head"><span>circular_filter.py</span><span>O(1) Time • O(k) Space</span></div>
-<pre>from collections import deque
-
-class FastMovingFilter:
-    def __init__(self, k: int):
-        self.k = k
-        self.buf = deque(maxlen=k)
+          <div class="ide-head"><span>bitwise_ring_buffer.py</span><span>Deterministic O(1) • Zero Dynamic Alloc</span></div>
+<pre>class PowerOfTwoRingFilter:
+    def __init__(self, power: int):
+        self.k = 1 &lt;&lt; power           # e.g., power=3 -> k = 8
+        self.mask = self.k - 1        # binary 0b0111 (7)
+        self.buf = [0.0] * self.k
+        self.head = 0
+        self.count = 0
         self.running_sum = 0.0
 
-    def update(self, val: float) -> float:
-        if len(self.buf) == self.k:
-            self.running_sum -= self.buf[0]  # O(1) drop oldest
-        self.buf.append(val)                 # O(1) push newest
-        self.running_sum += val
-        return self.running_sum / len(self.buf)
+    def push(self, val: float) -&gt; float:
+        # Evict oldest slot when full, insert newest, advance via bitwise AND
+        self.running_sum += val - self.buf[self.head]
+        self.buf[self.head] = val
+        self.head = (self.head + 1) &amp; self.mask
+        if self.count &lt; self.k:
+            self.count += 1
+        return self.running_sum / self.count
 
-filt = FastMovingFilter(k=3)
-for tick in [10.0, 12.0, 14.0, 20.0]:
-    print(f"Tick {tick} -&gt; Moving Avg: {filt.update(tick):.2f}")</pre>
-          <div class="term-out">Tick 10.0 -&gt; Moving Avg: 10.00<br>Tick 12.0 -&gt; Moving Avg: 11.00<br>Tick 14.0 -&gt; Moving Avg: 12.00<br>Tick 20.0 -&gt; Moving Avg: 15.33</div>
+rf = PowerOfTwoRingFilter(power=2)    # k = 4 (mask = 0b0011)
+print([round(rf.push(x), 2) for x in [10, 20, 30, 40, 50]])</pre>
+          <div class="term-out">[10.0, 15.0, 20.0, 25.0, 35.0]</div>
         </div>
       </div>
 
       <div class="glass">
-        <h3>2. Cloud &amp; APIs: HTTP Lifecycle &amp; JSON Telemetry Schema</h3>
-        <p style="font-size:0.86rem; color:var(--muted); margin-bottom:0.65rem;">
-          To send your filtered signal from a local script or sensor to a cloud server (FastAPI on AWS/Render), you wrap the data in a standardized <strong>JSON payload</strong> sent over an HTTP <code>POST</code> request:
+        <h3>2. Full Wire-Level Anatomy: TCP Handshake &rarr; Raw HTTP/1.1 &rarr; JSON</h3>
+        <p style="font-size:0.85rem; color:var(--muted); margin-bottom:0.65rem;">
+          When an edge device or Python client sends telemetry to a cloud API, four encapsulated protocol layers wrap your JSON bytes before they hit the network card:
         </p>
-        <table>
-          <thead>
-            <tr><th>HTTP Component</th><th>Role in Cloud Microservice</th></tr>
-          </thead>
-          <tbody>
-            <tr><td><code>POST /api/v1/telemetry</code></td><td>Method + endpoint route submitting new observation data.</td></tr>
-            <tr><td><code>Content-Type: application/json</code></td><td>Header telling the server how to parse the request body.</td></tr>
-            <tr><td><code>200 OK</code> / <code>422 Unprocessable</code></td><td>Status codes: valid payload vs. failed schema validation.</td></tr>
-          </tbody>
-        </table>
-        <div class="ide-box">
-          <div class="ide-head"><span>payload_contract.json</span><span>Shared by Quant &amp; PMS APIs</span></div>
-<pre>{
-  "stream_id": "BTC-USD-TICK",
-  "timestamp_utc": "2026-12-02T00:15:00Z",
-  "raw_value": 96420.50,
-  "filtered_mean": 96385.12,
-  "z_score": 1.84,
-  "anomaly_flag": false
-}</pre>
+        <div class="proof-box">
+          [Ethernet Frame: MAC Src/Dst] &rarr; [IPv4 Packet: Src/Dst IP, TTL]<br>
+          &rarr; [TCP Segment: Ports, Seq/Ack, Checksum (3-Way SYN / SYN-ACK / ACK)]<br>
+          &rarr; [TLS 1.3 Encrypted Record] &rarr; [HTTP/1.1 Application Payload]
         </div>
+        <div class="ide-box">
+          <div class="ide-head"><span>raw_http_wire_frame.http</span><span>Exact Bytes Sent Over Socket</span></div>
+<pre>POST /api/v1/telemetry HTTP/1.1
+Host: api.cemastery.internal
+Content-Type: application/json
+Content-Length: 138
+X-Idempotency-Key: 9f8e7d6c-5b4a-3210
+
+{"stream_id":"NODE-01","seq":1042,"mean":24.12,"std":0.41,"z":3.18,"alert":true}</pre>
+          <div class="term-out">HTTP/1.1 201 Created | Content-Type: application/json | {"status":"ingested","lag_ms":4.2}</div>
+        </div>
+        <p style="font-size:0.82rem; color:var(--muted);">
+          <strong>Engineering Detail:</strong> Notice <code>Content-Length: 138</code> (exact UTF-8 byte count so the server knows where the TCP stream ends) and <code>X-Idempotency-Key</code> (prevents duplicate database rows if a flaky Wi-Fi packet is retried).
+        </p>
       </div>
     </div>
 
+    <div id="custom-zone-2"></div>
+
     <div class="footer-nav">
-      <button class="chip-btn" onclick="goSlide(1)">← Previous: Gaussian Math</button>
-      <button class="chip-btn primary" onclick="goSlide(3)">Next: Interactive Noise &amp; Buffer Lab →</button>
+      <button class="chip-btn" onclick="goSlide(1)">&larr; Previous: Proofs &amp; Welford</button>
+      <button class="chip-btn primary" onclick="goSlide(3)">Next: Dual Interactive Simulators &rarr;</button>
     </div>
   </section>
 
-  <!-- SLIDE 04: INTERACTIVE SIGNAL & Z-SCORE SIMULATOR -->
+  <!-- ===================================================================== -->
+  <!-- SLIDE 04: DUAL INTERACTIVE LABS                                       -->
+  <!-- ===================================================================== -->
   <section class="slide" id="slide-3">
-    <div class="kicker">Interactive Lab // Live Gaussian Noise + O(1) Circular Buffer</div>
-    <h1 class="title">Test How Window Size (k) Suppresses Gaussian White Noise</h1>
+    <div class="kicker">Interactive Simulation Suite // Real-Time Signal + Memory Stride Lab</div>
+    <h1 class="title">Lab A: Welford Anomaly Detector &bull; Lab B: NumPy Stride &amp; Broadcast Inspector</h1>
 
+    <!-- LAB A -->
     <div class="glass">
+      <h3>Lab A // Ring Buffer Smoothing + Live Welford Z-Score Anomaly Injection</h3>
       <div class="sim-controls">
         <div>
-          <label style="font-family:var(--mono); font-size:0.74rem; color:var(--muted); display:block;">WINDOW SIZE k (DEQUE MAXLEN)</label>
-          <input type="range" id="sim-k" min="1" max="25" value="8" oninput="runSim()" />
+          <label style="font-family:var(--mono); font-size:0.72rem; color:var(--muted); display:block;">RING CAPACITY k (2^m)</label>
+          <select id="sim-k" onchange="runSim()">
+            <option value="2">k = 2 (2¹)</option>
+            <option value="4">k = 4 (2²)</option>
+            <option value="8" selected>k = 8 (2³)</option>
+            <option value="16">k = 16 (2⁴)</option>
+            <option value="32">k = 32 (2⁵)</option>
+          </select>
         </div>
         <div>
-          <label style="font-family:var(--mono); font-size:0.74rem; color:var(--muted); display:block;">NOISE STD DEV (σ)</label>
-          <input type="range" id="sim-sigma" min="1" max="15" value="6" oninput="runSim()" />
+          <label style="font-family:var(--mono); font-size:0.72rem; color:var(--muted); display:block;">NOISE STD DEV (σ)</label>
+          <input type="range" id="sim-sigma" min="1" max="12" value="4" oninput="runSim()" />
         </div>
-        <button class="chip-btn primary" onclick="runSim()">↻ Regenerate Stream</button>
-        <div class="sim-stat" id="sim-readout">k = 8 • Raw σ = 6.0 • Filtered σ = 2.12</div>
+        <div>
+          <label style="font-family:var(--mono); font-size:0.72rem; color:var(--muted); display:block;">Z-SCORE ALERT THRESHOLD</label>
+          <input type="range" id="sim-zthresh" min="1.5" max="4.0" step="0.1" value="2.5" oninput="runSim()" />
+        </div>
+        <button class="chip-btn primary" onclick="runSim(true)">&#9889; Inject +4σ Spike &amp; Run</button>
+        <div class="sim-stat" id="sim-readout">k = 8 &bull; Raw &sigma; = 4.00</div>
       </div>
 
-      <div style="background:#04060c; border:1px solid var(--border); border-radius:12px; padding:1rem;">
-        <svg id="sim-svg" viewBox="0 0 800 260" style="width:100%; height:auto; display:block;"></svg>
+      <div style="background:#03050a; border:1px solid var(--border); border-radius:12px; padding:0.9rem;">
+        <svg id="sim-svg" viewBox="0 0 840 260" style="width:100%; height:auto; display:block;"></svg>
       </div>
-      <p style="font-size:0.82rem; color:var(--muted); margin-top:0.75rem;">
-        <span style="color:var(--rose); font-weight:700;">■ Red Trace:</span> Raw noisy signal ($\mu = 100, \sigma$). &nbsp;&nbsp;
-        <span style="color:var(--cyan); font-weight:700;">■ Cyan Trace:</span> $O(1)$ circular buffer moving average (notice noise drops by $pprox \sigma / \sqrt{k}$!).
+      <p style="font-size:0.81rem; color:var(--muted); margin-top:0.65rem;">
+        <span style="color:var(--rose); font-weight:700;">&#9632; Red:</span> Raw stream &nbsp;|&nbsp;
+        <span style="color:var(--cyan); font-weight:700;">&#9632; Cyan:</span> $O(1)$ Ring Buffer Mean &nbsp;|&nbsp;
+        <span style="color:var(--amber); font-weight:700;">&#9679; Gold Ring:</span> Welford Z-Score Anomaly Triggered ($|z| &gt; z_{\text{thresh}}$).
       </p>
     </div>
 
+    <!-- LAB B -->
+    <div class="glass">
+      <h3>Lab B // Interactive NumPy Broadcasting &amp; Byte-Stride Calculator</h3>
+      <div class="grid-3">
+        <div>
+          <label style="font-family:var(--mono); font-size:0.72rem; color:var(--muted); display:block; margin-bottom:0.35rem;">SHAPE A (comma-separated)</label>
+          <input type="text" id="bc-a" value="4, 3" oninput="calcBroadcast()" />
+        </div>
+        <div>
+          <label style="font-family:var(--mono); font-size:0.72rem; color:var(--muted); display:block; margin-bottom:0.35rem;">SHAPE B (comma-separated)</label>
+          <input type="text" id="bc-b" value="3" oninput="calcBroadcast()" />
+        </div>
+        <div>
+          <label style="font-family:var(--mono); font-size:0.72rem; color:var(--muted); display:block; margin-bottom:0.35rem;">DTYPE BYTES</label>
+          <select id="bc-dtype" onchange="calcBroadcast()">
+            <option value="8" selected>float64 / int64 (8 bytes)</option>
+            <option value="4">float32 / int32 (4 bytes)</option>
+            <option value="1">uint8 / bool (1 byte)</option>
+          </select>
+        </div>
+      </div>
+      <div class="proof-box" id="bc-output"></div>
+    </div>
+
+    <div id="custom-zone-3"></div>
+
     <div class="footer-nav">
-      <button class="chip-btn" onclick="goSlide(2)">← Previous: O(1) &amp; JSON</button>
-      <button class="chip-btn primary" onclick="goSlide(4)">Next: Multi-Subject Quiz Bank →</button>
+      <button class="chip-btn" onclick="goSlide(2)">&larr; Previous: Ring Buffer &amp; Wire</button>
+      <button class="chip-btn primary" onclick="goSlide(4)">Next: 24-Question Deep Mastery Bank &rarr;</button>
     </div>
   </section>
 
-  <!-- SLIDE 05: MULTI-SUBJECT QUIZ BANK -->
+  <!-- ===================================================================== -->
+  <!-- SLIDE 05: 24-QUESTION DEEP MASTERY BANK + CUSTOM QUESTIONS            -->
+  <!-- ===================================================================== -->
   <section class="slide" id="slide-4">
-    <div class="kicker">Mastery Verification // Per-Subject &amp; Combined Synthesis</div>
-    <h1 class="title">Module 01 Interactive Quiz Bank (12 Questions)</h1>
+    <div class="kicker">Mastery Verification // Deep Internals, Proofs, Code Tracing &amp; Custom Bank</div>
+    <h1 class="title">Module 01 Deep Quiz Bank (24 Core + Your Custom Questions)</h1>
 
     <div class="glass">
-      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:1rem; margin-bottom:1rem;">
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.8rem; margin-bottom:1rem;">
         <div class="quiz-filter">
-          <button class="chip-btn primary" onclick="filterQuiz('ALL', this)">All (12)</button>
-          <button class="chip-btn" onclick="filterQuiz('NUMPY', this)">Python &amp; NumPy (3)</button>
-          <button class="chip-btn" onclick="filterQuiz('PROB', this)">Probability &amp; Stats (3)</button>
-          <button class="chip-btn" onclick="filterQuiz('DSA', this)">Algorithms &amp; Big-O (3)</button>
-          <button class="chip-btn" onclick="filterQuiz('CLOUD', this)">REST/JSON &amp; Synthesis (3)</button>
+          <button class="chip-btn primary" onclick="filterQuiz('ALL', this)">All Questions</button>
+          <button class="chip-btn" onclick="filterQuiz('NUMPY', this)">Memory &amp; NumPy (6)</button>
+          <button class="chip-btn" onclick="filterQuiz('PROB', this)">Proofs &amp; Welford (6)</button>
+          <button class="chip-btn" onclick="filterQuiz('DSA', this)">Ring Buffers &amp; Big-O (6)</button>
+          <button class="chip-btn" onclick="filterQuiz('CLOUD', this)">Wire Protocols &amp; Synthesis (6)</button>
+          <button class="chip-btn" onclick="filterQuiz('CUSTOM', this)">My Custom Questions</button>
         </div>
-        <div style="font-family:var(--mono); font-size:0.88rem; color:var(--emerald);" id="quiz-score">Score: 0 / 12</div>
+        <div style="font-family:var(--mono); font-size:0.88rem; color:var(--emerald);" id="quiz-score">Score: 0 / 24</div>
       </div>
 
       <div id="quiz-container"></div>
     </div>
 
     <div class="footer-nav">
-      <button class="chip-btn" onclick="goSlide(3)">← Previous: Live Simulator</button>
-      <a class="chip-btn primary" href="../index.html">✓ Return to CE Mastery OS Hub</a>
+      <button class="chip-btn" onclick="goSlide(3)">&larr; Previous: Dual Labs</button>
+      <a class="chip-btn primary" href="../index.html">&check; Return to CE Mastery OS Hub</a>
     </div>
   </section>
 </main>
 
+<!-- ======================================================================= -->
+<!-- SLIDE-OVER KNOWLEDGE STUDIO DRAWER (USER EXPANDABLE KNOWLEDGE BASE)     -->
+<!-- ======================================================================= -->
+<div class="drawer-backdrop" id="studio-backdrop" onclick="toggleStudio(false)"></div>
+<aside class="studio-drawer" id="studio-drawer">
+  <div style="display:flex; justify-content:space-between; align-items:center;">
+    <div>
+      <div class="kicker">Local-First Knowledge Engine</div>
+      <h2 style="font-size:1.25rem; font-weight:800;">Module 01 Knowledge Studio</h2>
+    </div>
+    <button class="chip-btn" onclick="toggleStudio(false)">&times; Close</button>
+  </div>
+
+  <p style="font-size:0.8rem; color:var(--muted);">
+    Expand this module with your own textbook proofs, code snippets, or exam questions. Entries save immediately to your browser and can be exported as <code>module_01_kb.json</code> to commit into your GitHub repo.
+  </p>
+
+  <!-- ADD DEEP-DIVE BLOCK -->
+  <div style="background:var(--card); border:1px solid var(--border); border-radius:12px; padding:1rem;">
+    <h4 style="color:var(--cyan); font-family:var(--mono); font-size:0.82rem; margin-bottom:0.6rem;">1. Add Deep-Dive Note / Proof / Code Block</h4>
+    <div style="display:flex; flex-direction:column; gap:0.55rem;">
+      <select id="kb-slide">
+        <option value="0">Target: Slide 01 (Memory, Strides &amp; SIMD)</option>
+        <option value="1">Target: Slide 02 (Probability Proofs &amp; Welford)</option>
+        <option value="2">Target: Slide 03 (Ring Buffers &amp; Wire Protocols)</option>
+        <option value="3">Target: Slide 04 (Interactive Labs)</option>
+      </select>
+      <input type="text" id="kb-title" placeholder="Section Title (e.g., IEEE-754 Mantissa Bit Layout)" />
+      <textarea id="kb-body" rows="4" placeholder="Detailed explanation, equations, or derivation..."></textarea>
+      <textarea id="kb-code" rows="3" placeholder="Optional Python / C++ / HTTP snippet..."></textarea>
+      <button class="chip-btn primary" onclick="addCustomBlock()">+ Save Knowledge Block to Slide</button>
+    </div>
+  </div>
+
+  <!-- ADD CUSTOM QUIZ QUESTION -->
+  <div style="background:var(--card); border:1px solid var(--border); border-radius:12px; padding:1rem;">
+    <h4 style="color:var(--amber); font-family:var(--mono); font-size:0.82rem; margin-bottom:0.6rem;">2. Add Custom Quiz Question</h4>
+    <div style="display:flex; flex-direction:column; gap:0.5rem;">
+      <input type="text" id="cq-prompt" placeholder="Question prompt..." />
+      <input type="text" id="cq-o0" placeholder="Option A" />
+      <input type="text" id="cq-o1" placeholder="Option B" />
+      <input type="text" id="cq-o2" placeholder="Option C" />
+      <input type="text" id="cq-o3" placeholder="Option D" />
+      <select id="cq-ans">
+        <option value="0">Correct Answer: Option A</option>
+        <option value="1">Correct Answer: Option B</option>
+        <option value="2">Correct Answer: Option C</option>
+        <option value="3">Correct Answer: Option D</option>
+      </select>
+      <input type="text" id="cq-exp" placeholder="Detailed explanation why..." />
+      <button class="chip-btn primary" onclick="addCustomQuestion()">+ Add Question to Quiz Bank</button>
+    </div>
+  </div>
+
+  <!-- EXPORT / IMPORT BACKUP -->
+  <div style="background:var(--card); border:1px solid var(--border); border-radius:12px; padding:1rem;">
+    <h4 style="color:var(--emerald); font-family:var(--mono); font-size:0.82rem; margin-bottom:0.6rem;">3. Sync With GitHub (Export / Import JSON)</h4>
+    <div style="display:flex; gap:0.5rem; flex-wrap:wrap;">
+      <button class="chip-btn" onclick="exportKB()">&#11015; Export module_01_kb.json</button>
+      <label class="chip-btn" style="cursor:pointer;">
+        &#11014; Import JSON
+        <input type="file" accept=".json" style="display:none;" onchange="importKB(event)" />
+      </label>
+      <button class="chip-btn" style="color:var(--rose);" onclick="clearKB()">Reset Custom Data</button>
+    </div>
+  </div>
+</aside>
+
 <script>
+  const STORAGE_KEY = "ce_mastery_m01_kb_v2";
+  let userKB = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{"blocks":[],"questions":[]}');
+
+  function toggleStudio(open) {
+    document.getElementById("studio-backdrop").classList.toggle("open", open);
+    document.getElementById("studio-drawer").classList.toggle("open", open);
+  }
+
   function goSlide(idx) {
     document.querySelectorAll(".slide-btn").forEach((b, i) => b.classList.toggle("active", i === idx));
     document.querySelectorAll(".slide").forEach((s, i) => s.classList.toggle("active", i === idx));
     window.scrollTo({ top: 0, behavior: "smooth" });
   }
 
-  // LIVE GAUSSIAN + CIRCULAR BUFFER SIMULATOR
+  function escapeHTML(str) {
+    return str.replace(/[&<>'"]/g, tag => ({
+      '&': '&amp;', '<': '&lt;', '>': '&gt;', "'": '&#39;', '"': '&quot;'
+    }[tag]));
+  }
+
+  function renderCustomBlocks() {
+    for (let s = 0; s < 4; s++) {
+      const zone = document.getElementById(`custom-zone-${s}`);
+      if (!zone) continue;
+      const items = userKB.blocks.filter(b => parseInt(b.slide, 10) === s);
+      zone.innerHTML = items.map(b => `
+        <div class="custom-note-card">
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:0.4rem;">
+            <span style="font-family:var(--mono); font-size:0.72rem; color:var(--violet);">CUSTOM KNOWLEDGE BLOCK // USER EXPANSION</span>
+            <button class="chip-btn" style="padding:0.2rem 0.5rem; font-size:0.7rem;" onclick="deleteBlock(${b.id})">Delete</button>
+          </div>
+          <h3 style="color:#fff; font-size:1.02rem; margin-bottom:0.45rem;">${escapeHTML(b.title)}</h3>
+          <p style="font-size:0.86rem; color:#e2e8f0; white-space:pre-line;">${escapeHTML(b.body)}</p>
+          ${b.code ? `<div class="ide-box"><div class="ide-head"><span>user_snippet</span></div><pre>${escapeHTML(b.code)}</pre></div>` : ""}
+        </div>
+      `).join("");
+    }
+  }
+
+  function addCustomBlock() {
+    const slide = document.getElementById("kb-slide").value;
+    const title = document.getElementById("kb-title").value.trim();
+    const body = document.getElementById("kb-body").value.trim();
+    const code = document.getElementById("kb-code").value.trim();
+    if (!title || !body) return alert("Please enter a title and explanation.");
+    userKB.blocks.push({ id: Date.now(), slide, title, body, code });
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(userKB));
+    document.getElementById("kb-title").value = "";
+    document.getElementById("kb-body").value = "";
+    document.getElementById("kb-code").value = "";
+    renderCustomBlocks();
+    goSlide(parseInt(slide, 10));
+    toggleStudio(false);
+  }
+
+  function deleteBlock(id) {
+    userKB.blocks = userKB.blocks.filter(b => b.id !== id);
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(userKB));
+    renderCustomBlocks();
+  }
+
+  function addCustomQuestion() {
+    const q = document.getElementById("cq-prompt").value.trim();
+    const opts = [
+      document.getElementById("cq-o0").value.trim(),
+      document.getElementById("cq-o1").value.trim(),
+      document.getElementById("cq-o2").value.trim(),
+      document.getElementById("cq-o3").value.trim()
+    ];
+    const ans = parseInt(document.getElementById("cq-ans").value, 10);
+    const exp = document.getElementById("cq-exp").value.trim() || "User-contributed question.";
+    if (!q || opts.some(o => !o)) return alert("Please fill in the question and all 4 options.");
+    userKB.questions.push({ cat: "CUSTOM", q: `[Custom] ${q}`, opts, ans, exp });
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(userKB));
+    ["cq-prompt","cq-o0","cq-o1","cq-o2","cq-o3","cq-exp"].forEach(id => document.getElementById(id).value = "");
+    renderQuiz("ALL");
+    goSlide(4);
+    toggleStudio(false);
+  }
+
+  function exportKB() {
+    const blob = new Blob([JSON.stringify(userKB, null, 2)], { type: "application/json" });
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = "module_01_kb.json";
+    a.click();
+  }
+
+  function importKB(evt) {
+    const file = evt.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = e => {
+      try {
+        const parsed = JSON.parse(e.target.result);
+        if (parsed.blocks && parsed.questions) {
+          userKB = parsed;
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(userKB));
+          renderCustomBlocks();
+          renderQuiz("ALL");
+          alert("Knowledge pack imported successfully!");
+        }
+      } catch { alert("Invalid JSON file."); }
+    };
+    reader.readAsText(file);
+  }
+
+  function clearKB() {
+    if (!confirm("Delete all custom notes and questions saved in this browser?")) return;
+    userKB = { blocks: [], questions: [] };
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(userKB));
+    renderCustomBlocks();
+    renderQuiz("ALL");
+  }
+
+  // =========================================================================
+  // LAB A: RING BUFFER + WELFORD ONLINE Z-SCORE ANOMALY SIMULATOR
+  // =========================================================================
   function randn() {
     let u = 0, v = 0;
     while (u === 0) u = Math.random();
@@ -537,192 +870,399 @@ for tick in [10.0, 12.0, 14.0, 20.0]:
     return Math.sqrt(-2.0 * Math.log(u)) * Math.cos(2.0 * Math.PI * v);
   }
 
-  function runSim() {
+  function runSim(injectSpike = false) {
     const k = parseInt(document.getElementById("sim-k").value, 10);
     const sigma = parseFloat(document.getElementById("sim-sigma").value);
-    const N = 80;
+    const zThresh = parseFloat(document.getElementById("sim-zthresh").value);
+    const N = 90;
+    const spikeIdx = injectSpike ? 55 : -1;
+
     const raw = [];
     const filt = [];
-    const buf = [];
-    let runningSum = 0;
+    const anomalies = [];
+    const buf = new Array(k).fill(0);
+    let head = 0, count = 0, runningSum = 0;
+
+    // Welford tracker
+    let wn = 0, wMean = 0, wM2 = 0;
 
     for (let i = 0; i < N; i++) {
-      const val = 100 + randn() * sigma;
+      let val = 100 + randn() * sigma;
+      if (i === spikeIdx) val = 100 + 4.2 * sigma;
       raw.push(val);
-      if (buf.length === k) {
-        runningSum -= buf.shift();
+
+      // Ring buffer O(1) update
+      runningSum += val - buf[head];
+      buf[head] = val;
+      head = (head + 1) & (k - 1);
+      if (count < k) count++;
+      filt.push(runningSum / count);
+
+      // Welford O(1) update
+      wn++;
+      const delta = val - wMean;
+      wMean += delta / wn;
+      wM2 += delta * (val - wMean);
+      if (wn > 5) {
+        const wStd = Math.sqrt(wM2 / (wn - 1));
+        const z = wStd > 0 ? Math.abs((val - wMean) / wStd) : 0;
+        if (z > zThresh) anomalies.push({ i, val, z });
       }
-      buf.push(val);
-      runningSum += val;
-      filt.push(runningSum / buf.length);
     }
 
     const rawStd = Math.sqrt(raw.reduce((s, x) => s + Math.pow(x - 100, 2), 0) / N);
     const filtStd = Math.sqrt(filt.reduce((s, x) => s + Math.pow(x - 100, 2), 0) / N);
     document.getElementById("sim-readout").textContent =
-      `k = ${k} • Raw σ = ${rawStd.toFixed(2)} • Filtered σ = ${filtStd.toFixed(2)} (Theory: ${(sigma / Math.sqrt(k)).toFixed(2)})`;
+      `k = ${k} (mask 0x${(k-1).toString(16)}) • Raw σ = ${rawStd.toFixed(2)} • Filtered σ = ${filtStd.toFixed(2)} • Alerts: ${anomalies.length}`;
 
     const svg = document.getElementById("sim-svg");
-    const mapX = i => 20 + (i / (N - 1)) * 760;
-    const mapY = v => 130 - (v - 100) * 4.5;
+    const mapX = i => 24 + (i / (N - 1)) * 792;
+    const mapY = v => 135 - (v - 100) * 3.4;
 
     const rawPts = raw.map((v, i) => `${mapX(i).toFixed(1)},${mapY(v).toFixed(1)}`).join(" ");
     const filtPts = filt.map((v, i) => `${mapX(i).toFixed(1)},${mapY(v).toFixed(1)}`).join(" ");
+    const alertCircles = anomalies.map(a =>
+      `<circle cx="${mapX(a.i).toFixed(1)}" cy="${mapY(a.val).toFixed(1)}" r="6" fill="none" stroke="#f59e0b" stroke-width="2.2" />`
+    ).join("");
 
     svg.innerHTML = `
-      <line x1="20" y1="130" x2="780" y2="130" stroke="#334155" stroke-dasharray="4,4" />
-      <text x="24" y="124" fill="#64748b" font-family="monospace" font-size="11">True Mean μ = 100.0</text>
-      <polyline fill="none" stroke="#f43f5e" stroke-width="1.6" opacity="0.7" points="${rawPts}" />
+      <line x1="24" y1="135" x2="816" y2="135" stroke="#334155" stroke-dasharray="4,4" />
+      <text x="28" y="128" fill="#64748b" font-family="monospace" font-size="11">True Mean μ = 100.0 | Welford Threshold |z| &gt; ${zThresh.toFixed(1)}</text>
+      <polyline fill="none" stroke="#f43f5e" stroke-width="1.5" opacity="0.68" points="${rawPts}" />
       <polyline fill="none" stroke="#38bdf8" stroke-width="2.8" points="${filtPts}" />
+      ${alertCircles}
     `;
   }
 
-  // MULTI-SUBJECT QUIZ BANK
-  const QUESTIONS = [
+  // =========================================================================
+  // LAB B: BROADCASTING & STRIDE CALCULATOR
+  // =========================================================================
+  function parseShape(str) {
+    return str.split(",").map(s => parseInt(s.trim(), 10)).filter(n => !isNaN(n) && n > 0);
+  }
+  function computeCStrides(shape, itemSize) {
+    const strides = new Array(shape.length);
+    let acc = itemSize;
+    for (let i = shape.length - 1; i >= 0; i--) {
+      strides[i] = acc;
+      acc *= shape[i];
+    }
+    return strides;
+  }
+  function calcBroadcast() {
+    const sA = parseShape(document.getElementById("bc-a").value);
+    const sB = parseShape(document.getElementById("bc-b").value);
+    const itemSize = parseInt(document.getElementById("bc-dtype").value, 10);
+    const out = document.getElementById("bc-output");
+
+    if (!sA.length || !sB.length) {
+      out.innerHTML = "Enter valid positive integer dimensions (e.g., 4, 3).";
+      return;
+    }
+
+    const ndim = Math.max(sA.length, sB.length);
+    const padA = Array(ndim - sA.length).fill(1).concat(sA);
+    const padB = Array(ndim - sB.length).fill(1).concat(sB);
+    const res = [];
+    for (let i = 0; i < ndim; i++) {
+      if (padA[i] === padB[i]) res.push(padA[i]);
+      else if (padA[i] === 1) res.push(padB[i]);
+      else if (padB[i] === 1) res.push(padA[i]);
+      else {
+        out.innerHTML = `<span style="color:#f43f5e;">ValueError: operands could not be broadcast together with shapes (${sA.join(", ")}) and (${sB.join(", ")}) — axis ${i} mismatch (${padA[i]} != ${padB[i]}).</span>`;
+        return;
+      }
+    }
+
+    const stridesA = computeCStrides(sA, itemSize);
+    const stridesB = computeCStrides(sB, itemSize);
+    const stridesOut = computeCStrides(res, itemSize);
+    const totalBytes = res.reduce((a, b) => a * b, 1) * itemSize;
+
+    out.innerHTML = `
+      <strong>Aligned Shapes:</strong> A=(${padA.join(", ")}) &oplus; B=(${padB.join(", ")}) &rArr; <strong>Output Shape: (${res.join(", ")})</strong><br>
+      <strong>C-Strides (bytes):</strong> A=(${stridesA.join(", ")}) | B=(${stridesB.join(", ")}) | Output=(${stridesOut.join(", ")})<br>
+      <strong>Output Buffer Allocation:</strong> ${totalBytes.toLocaleString()} bytes (${(totalBytes / 1024).toFixed(2)} KB)
+    `;
+  }
+
+  // =========================================================================
+  // 24-QUESTION DEEP MASTERY BANK
+  // =========================================================================
+  const BASE_QUESTIONS = [
+    // NUMPY & MEMORY (6)
     {
       cat: "NUMPY",
-      q: "1. Why is a NumPy ndarray dramatically faster than a standard Python list for numerical math?",
-      opts: [
-        "It stores homogeneous types in contiguous memory and executes C/SIMD vector instructions",
-        "It automatically runs every calculation on an external cloud GPU",
-        "It uses dynamic linked lists to skip zero values",
-        "It converts all numbers into strings before multiplying"
-      ],
+      q: "1. What are the exact C-order byte strides of a NumPy array created via np.zeros((5, 4), dtype=np.float64)?",
+      opts: ["(32, 8)", "(40, 8)", "(8, 32)", "(5, 4)"],
       ans: 0,
-      exp: "NumPy packs uniform C types contiguously in RAM, eliminating Python per-element type checks and enabling CPU SIMD vectorization."
+      exp: "Each float64 occupies 8 bytes. Stepping across 1 column moves 8 bytes (strides[1]=8); stepping down 1 row skips 4 columns = 4 × 8 = 32 bytes (strides[0]=32)."
     },
     {
       cat: "NUMPY",
-      q: "2. Given a 2D NumPy matrix M of shape (50, 4) representing 50 days and 4 stocks, what does M.mean(axis=0) return?",
+      q: "2. What happens in RAM when you execute B = A.T on a 2D NumPy matrix A?",
       opts: [
-        "A 1D array of shape (50,) with daily averages across the 4 stocks",
-        "A 1D array of shape (4,) with the 50-day average for each of the 4 stocks",
-        "A single scalar float representing the global average",
-        "A ValueError because axis=0 is invalid on 2D arrays"
+        "NumPy allocates a brand-new buffer and copies every element in transposed order",
+        "NumPy returns a zero-copy view sharing the same data buffer with swapped .strides",
+        "NumPy converts A into a Python list of lists",
+        "A is mutated in-place and its original shape is lost"
       ],
       ans: 1,
-      exp: "axis=0 collapses rows (axis 0), computing one mean per column—yielding shape (4,)."
+      exp: "Transpose on a 2D ndarray is O(1) and zero-copy: it creates a new array header pointing to the exact same memory address with reversed strides."
     },
     {
       cat: "NUMPY",
-      q: "3. What is the shape of B after running: A = np.array([10, 20, 30]); B = A[:, np.newaxis]?",
-      opts: ["(3,)", "(1, 3)", "(3, 1)", "(3, 3)"],
+      q: "3. Which broadcasting pair raises a ValueError in NumPy?",
+      opts: [
+        "Shape (4, 3) + Shape (3,)",
+        "Shape (4, 1) + Shape (1, 3)",
+        "Shape (4, 3) + Shape (4,)",
+        "Shape (2, 1, 5) + Shape (3, 5)"
+      ],
       ans: 2,
-      exp: "A starts as 1D shape (3,). Inserting np.newaxis in the second slot creates a 2D column vector with 3 rows and 1 column: (3, 1)."
+      exp: "Right-aligning (4, 3) and (4,) compares trailing dimensions 3 and 4. Since neither is 1 and 3 != 4, broadcasting fails unless reshaped to (4, 1)."
+    },
+    {
+      cat: "NUMPY",
+      q: "4. Why does mutating a slice C = A[1:3] also modify the original array A?",
+      opts: [
+        "Basic slicing returns a view pointing to the original C buffer (np.shares_memory(A, C) is True)",
+        "Python passes all variables by string reference",
+        "NumPy automatically links all variables with similar names",
+        "Slices are stored on the GPU"
+      ],
+      ans: 0,
+      exp: "Basic slicing adjusts the offset pointer and strides without copying data. Use A[1:3].copy() when you need an independent array."
+    },
+    {
+      cat: "NUMPY",
+      q: "5. Why do CPU SIMD instructions (AVX2/AVX-512) accelerate NumPy arrays but NOT standard Python lists?",
+      opts: [
+        "Python lists store scattered 24-byte PyObject pointers across heap memory, breaking contiguous cache-line loading",
+        "Python lists only support integer addition",
+        "SIMD instructions are disabled in Python 3",
+        "NumPy runs inside the browser JavaScript engine"
+      ],
+      ans: 0,
+      exp: "SIMD vector registers require contiguous, identically typed bytes packed back-to-back in L1 cache."
+    },
+    {
+      cat: "NUMPY",
+      q: "6. Given A = np.arange(6).reshape(2, 3), what does A.sum(axis=1, keepdims=True).shape return?",
+      opts: ["(2,)", "(3,)", "(2, 1)", "(1, 3)"],
+      ans: 2,
+      exp: "Summing across axis=1 collapses columns into length 1 while keepdims=True preserves the 2D rank, yielding (2, 1)—ready for clean row-wise broadcasting!"
+    },
+
+    // PROBABILITY & WELFORD (6)
+    {
+      cat: "PROB",
+      q: "7. Why does Welford's online variance algorithm outperform the naive formula (Σ xᵢ² / N) - (Σ xᵢ / N)² in production systems?",
+      opts: [
+        "It avoids catastrophic cancellation when subtracting two nearly equal large floating-point sums",
+        "It uses O(N²) memory for extra precision",
+        "It ignores outliers automatically",
+        "It converts floats into integers"
+      ],
+      ans: 0,
+      exp: "When data has a large mean and small variance, Σxᵢ² and (Σxᵢ)²/N lose precision in IEEE-754 float64; Welford updates via small deviations (x - μ)."
     },
     {
       cat: "PROB",
-      q: "4. A noisy sensor has standard deviation σ = 12°C. If you average k = 36 independent readings, what is the new standard deviation of the sample mean?",
-      opts: ["12°C", "2°C", "0.33°C", "6°C"],
-      ans: 1,
-      exp: "By the Law of Large Numbers, the standard error of the mean is σ / √k = 12 / √36 = 12 / 6 = 2°C."
+      q: "8. Why is sample variance divided by (N - 1) instead of N (Bessel's correction)?",
+      opts: [
+        "Because replacing true μ with sample mean x̄ systematically underestimates spread, so N - 1 makes E[s²] = σ² unbiased",
+        "To avoid division by zero when N = 10",
+        "Because NumPy arrays are zero-indexed",
+        "To convert variance into standard deviation"
+      ],
+      ans: 0,
+      exp: "Estimating μ from the sample itself consumes 1 degree of freedom, shrinking squared residuals by (N-1)/N on average."
     },
     {
       cat: "PROB",
-      q: "5. Under a Gaussian distribution N(μ, σ²), an observation with a Z-score of z = 3.2 indicates:",
-      opts: [
-        "The value is 3.2 standard deviations above the mean (a rare tail event / potential anomaly)",
-        "The value equals 3.2% of the mean",
-        "The variance of the dataset is negative",
-        "The moving window size k must be set to 3"
-      ],
-      ans: 0,
-      exp: "Z = (x - μ) / σ measures distance from the mean in standard deviation units; |z| > 3 occurs less than 0.3% of the time in normal data."
+      q: "9. If independent sensor noise has variance σ² = 64, what is the variance of the sample mean X̄ across k = 16 readings?",
+      opts: ["64", "16", "4", "2"],
+      ans: 2,
+      exp: "Var(X̄) = σ² / k = 64 / 16 = 4 (and the standard error SD(X̄) = √4 = 2)."
     },
     {
       cat: "PROB",
-      q: "6. In a 2×2 Covariance Matrix Σ for two assets, what do the off-diagonal entries Σ[0,1] and Σ[1,0] represent?",
-      opts: [
-        "The individual variance of each asset",
-        "The covariance measuring how the two assets move together",
-        "The HTTP response latency",
-        "The number of rows in the dataset"
-      ],
+      q: "10. In a covariance matrix Σ = (1/(N-1)) X_cᵀ X_c where X_c is centered (N × d), what is the shape of Σ?",
+      opts: ["(N, N)", "(d, d)", "(N, d)", "(1, d)"],
       ans: 1,
-      exp: "Diagonal entries hold individual variances (σ₁², σ₂²), while off-diagonal entries hold Cov(X, Y)."
+      exp: "Multiplying (d × N) by (N × d) yields a symmetric (d × d) matrix capturing pairwise covariances among all d features."
+    },
+    {
+      cat: "PROB",
+      q: "11. If two random variables X and Y are completely independent, what is Cov(X, Y)?",
+      opts: ["1", "-1", "0", "σ_X · σ_Y"],
+      ans: 2,
+      exp: "Independence implies E[XY] = E[X]E[Y], so Cov(X, Y) = E[XY] - E[X]E[Y] = 0."
+    },
+    {
+      cat: "PROB",
+      q: "12. A server latency stream has μ = 20 ms and σ = 3 ms. A packet arrives in 29 ms. What is its Z-score?",
+      opts: ["z = 1.5", "z = 3.0", "z = 9.0", "z = -3.0"],
+      ans: 1,
+      exp: "z = (29 - 20) / 3 = 9 / 3 = +3.0 standard deviations above the mean."
+    },
+
+    // ALGORITHMS & RING BUFFERS (6)
+    {
+      cat: "DSA",
+      q: "13. When a circular buffer has capacity k = 16 (a power of 2), which bitwise expression is mathematically identical to (head + 1) % 16?",
+      opts: ["(head + 1) & 15", "(head + 1) | 16", "(head + 1) ^ 16", "(head + 1) >> 4"],
+      ans: 0,
+      exp: "For any k = 2^m, x % k equals x & (k - 1) (here 16 - 1 = 15 = 0b1111), executing in a single CPU cycle without integer division."
     },
     {
       cat: "DSA",
-      q: "7. Why is collections.deque(maxlen=k) preferred over a standard Python list when implementing a sliding-window buffer?",
+      q: "14. What is the worst-case time complexity of list.pop(0) on a Python list of length k?",
+      opts: ["O(1)", "O(log k)", "O(k)", "O(k²)"],
+      ans: 2,
+      exp: "Python lists are contiguous arrays of pointers; removing index 0 requires shifting all k - 1 remaining pointers one slot left."
+    },
+    {
+      cat: "DSA",
+      q: "15. Why do embedded firmware engineers pre-allocate a static ring buffer at boot rather than appending to a dynamic list?",
       opts: [
-        "Appending to the right and dropping the oldest item on the left both run in O(1) time",
-        "Python lists cannot store floating-point numbers",
-        "deque automatically sorts all incoming numbers in O(1) time",
-        "deque uses zero bytes of RAM"
+        "To eliminate heap fragmentation and out-of-memory crashes under unbounded runtime",
+        "Because microcontrollers cannot perform addition",
+        "Because static arrays run in O(n²) time",
+        "To increase Wi-Fi bandwidth"
       ],
       ans: 0,
-      exp: "Popping index 0 from a Python list shifts all remaining elements in O(k) time, whereas a circular deque drops the oldest element in O(1) time."
+      exp: "Microcontrollers have tiny SRAM (e.g., 2 KB on Uno, 520 KB on ESP32) and no virtual memory swap; dynamic heap growth causes fatal fragmentation."
     },
     {
       cat: "DSA",
-      q: "8. If your algorithm maintains a running_sum alongside a deque(maxlen=k), what is the time complexity to compute the new moving average per incoming tick?",
-      opts: ["O(k²)", "O(k)", "O(log k)", "O(1)"],
-      ans: 3,
-      exp: "Subtracting the single outgoing element and adding the single incoming element takes a constant number of operations—O(1)—regardless of window size k."
+      q: "16. What is the combined time and space complexity of maintaining a streaming moving average over window k using a static ring buffer + running sum?",
+      opts: ["O(1) time, O(k) space", "O(k) time, O(1) space", "O(1) time, O(1) space", "O(log k) time, O(k) space"],
+      ans: 0,
+      exp: "Each tick performs O(1) arithmetic operations while storing the last k samples in O(k) memory."
     },
     {
       cat: "DSA",
-      q: "9. What is the space (memory) complexity of a circular buffer holding the last k telemetry readings?",
-      opts: ["O(1)", "O(k)", "O(k²)", "O(2^k)"],
-      ans: 1,
-      exp: "The buffer stores at most k elements at any moment, so memory scales linearly with the window size: O(k)."
-    },
-    {
-      cat: "CLOUD",
-      q: "10. Which HTTP method and status code pair correctly represents submitting a valid JSON telemetry payload to a REST API?",
+      q: "17. What happens if you use bitwise mask (head + 1) & (k - 1) when k = 10 (NOT a power of 2)?",
       opts: [
-        "GET -> 404 Not Found",
-        "POST -> 200 OK (or 201 Created)",
-        "DELETE -> 500 Internal Server Error",
-        "PUT -> 422 Unprocessable Entity"
-      ],
-      ans: 1,
-      exp: "POST submits new payload data in the request body, and 200 OK / 201 Created indicates the server accepted and processed it."
-    },
-    {
-      cat: "CLOUD",
-      q: "11. [Synthesis] You receive 50,000 market ticks/sec in Python, compute a 500-tick rolling Z-score, and emit JSON alerts. Which architecture avoids bottlenecks?",
-      opts: [
-        "Store all ticks in a list, call sum(list[-500:]) every tick, and format JSON via string concatenation",
-        "Use an O(1) circular deque with running sum/variance stats and serialize clean dictionaries with json.dumps()",
-        "Write every tick to a text file on disk and re-read the whole file each millisecond",
-        "Use nested for-loops over Python tuples"
-      ],
-      ans: 1,
-      exp: "Combining an O(1) circular buffer for streaming updates with structured JSON serialization keeps latency constant under high tick rates."
-    },
-    {
-      cat: "CLOUD",
-      q: "12. [Synthesis] In your MEME Office Property System, you want to flag units whose monthly maintenance cost has a Z-score > 2.5 across 200 units. Which pipeline fits best?",
-      opts: [
-        "Load unit costs into a NumPy array, compute μ and σ via vectorized .mean()/.std(), compute (costs - μ)/σ, and return flagged IDs via REST JSON",
-        "Sort the unit names alphabetically and pick the last 5",
-        "Multiply all costs by 0",
-        "Use analogRead(A3) on the server"
+        "It silently corrupts indexing because 9 (0b1001) masks out bits 1 and 2 instead of wrapping cleanly at 10",
+        "Python automatically rounds k up to 16",
+        "It throws a ZeroDivisionError",
+        "It works identically to % 10"
       ],
       ans: 0,
-      exp: "Vectorized NumPy statistics compute Z-scores across all 200 units instantaneously, ready to serve as a clean JSON response."
+      exp: "The bitwise AND wrap trick works ONLY when k = 2^m so that k - 1 is an unbroken string of trailing 1-bits (0b111...1)."
+    },
+    {
+      cat: "DSA",
+      q: "18. Why does a contiguous ring buffer outperform a pointer-based singly linked list on modern CPUs even though both have O(1) insertion?",
+      opts: [
+        "Spatial cache locality: contiguous slots sit in the same 64-byte L1 cache line instead of chasing scattered heap pointers",
+        "Linked lists cannot store floats",
+        "Linked lists require O(n) space per node",
+        "Ring buffers sort elements automatically"
+      ],
+      ans: 0,
+      exp: "Hardware prefetchers predict sequential array addresses effortlessly, whereas linked-list nodes cause pointer-chasing cache stalls."
+    },
+
+    // WIRE PROTOCOLS & SYNTHESIS (6)
+    {
+      cat: "CLOUD",
+      q: "19. Why must an HTTP/1.1 POST request include an accurate Content-Length header when streaming over TCP?",
+      opts: [
+        "TCP is a continuous byte stream without message boundaries, so Content-Length tells the server where the JSON body ends",
+        "To compress the JSON payload with gzip",
+        "To encrypt the TLS handshake",
+        "To tell the browser which font to render"
+      ],
+      ans: 0,
+      exp: "TCP treats data as an unframed stream of bytes; Content-Length (or chunked encoding) frames the exact end of the HTTP message."
+    },
+    {
+      cat: "CLOUD",
+      q: "20. What is the purpose of sending an X-Idempotency-Key header on telemetry/financial POST requests?",
+      opts: [
+        "If a network timeout causes the client to retry the request, the server deduplicates it instead of double-recording the event",
+        "It bypasses firewall authentication",
+        "It forces the server to return HTML instead of JSON",
+        "It resets the TCP sequence number to 0"
+      ],
+      ans: 0,
+      exp: "Idempotency keys guarantee at-most-once state mutation over unreliable networks."
+    },
+    {
+      cat: "CLOUD",
+      q: "21. Which HTTP status code should a FastAPI endpoint return when a client sends valid JSON syntax that violates a field type constraint (e.g., string instead of float)?",
+      opts: ["200 OK", "301 Moved Permanently", "422 Unprocessable Entity", "503 Service Unavailable"],
+      ans: 2,
+      exp: "422 Unprocessable Entity indicates the request syntax was valid JSON, but semantic/schema validation failed."
+    },
+    {
+      cat: "CLOUD",
+      q: "22. [Synthesis] An ESP32 samples a sensor at 1 kHz, smooths over k=32 ticks, detects |z| > 3 anomalies, and sends alerts to AWS. Which pipeline minimizes RAM and latency?",
+      opts: [
+        "Static 32-float ring buffer (mask 0x1F) + Welford O(1) tracker on the ESP32, emitting compact JSON over HTTP POST only when alert=True",
+        "Send all 1,000 raw readings per second as separate HTTP POST requests and compute averages in SQL",
+        "Store all readings in a Python list on the ESP32 and run np.std() every millisecond",
+        "Use analogRead() on the cloud server"
+      ],
+      ans: 0,
+      exp: "Edge filtering with an O(1) static ring buffer + Welford tracker uses < 300 bytes of SRAM and cuts cloud network traffic by >99%."
+    },
+    {
+      cat: "CLOUD",
+      q: "23. [Synthesis] You receive a 10,000 × 50 float64 matrix of asset returns and need column-wise Z-scores. Which approach is fastest and cleanest?",
+      opts: [
+        "mu = R.mean(axis=0); sigma = R.std(axis=0, ddof=1); Z = (R - mu) / sigma",
+        "Nested for-loops over rows and columns using math.sqrt()",
+        "Convert R to a Pandas DataFrame and iterate with .iterrows()",
+        "Transpose R twice and divide by 10,000"
+      ],
+      ans: 0,
+      exp: "Vectorized reductions along axis=0 produce (50,) arrays that broadcast across (10000, 50) in C/SIMD without Python loops."
+    },
+    {
+      cat: "CLOUD",
+      q: "24. [Synthesis] In your MEME Office Property Control Centre, two buildings' daily ticket counts have covariance 12.0 and standard deviations 3.0 and 5.0. What is their Pearson correlation r?",
+      opts: ["0.80", "1.25", "0.40", "15.0"],
+      ans: 0,
+      exp: "r = Cov(X, Y) / (σ_X · σ_Y) = 12.0 / (3.0 × 5.0) = 12.0 / 15.0 = 0.80."
     }
   ];
 
   let score = 0;
   const answered = new Set();
 
+  function allQuestions() {
+    return BASE_QUESTIONS.concat(userKB.questions || []);
+  }
+
   function renderQuiz(filter = "ALL") {
     const container = document.getElementById("quiz-container");
-    const list = filter === "ALL" ? QUESTIONS : QUESTIONS.filter(q => q.cat === filter);
-    container.innerHTML = list.map((item, idx) => {
-      const globalIdx = QUESTIONS.indexOf(item);
+    const fullList = allQuestions();
+    const list = filter === "ALL" ? fullList : fullList.filter(q => q.cat === filter);
+
+    document.getElementById("quiz-score").textContent = `Score: ${score} / ${fullList.length}`;
+
+    if (list.length === 0) {
+      container.innerHTML = `<p style="color:var(--muted); font-size:0.86rem;">No questions in this filter yet. Click <strong>+ Knowledge Studio</strong> in the top bar to add your own!</p>`;
+      return;
+    }
+
+    container.innerHTML = list.map(item => {
+      const gIdx = fullList.indexOf(item);
       return `
         <div class="q-card">
-          <div class="q-meta">TOPIC // ${item.cat}</div>
-          <div class="q-text">${item.q}</div>
+          <div class="q-meta"><span>TOPIC // ${item.cat}</span><span>Q#${gIdx + 1}</span></div>
+          <div class="q-text">${escapeHTML(item.q)}</div>
           <div class="opt-grid">
             ${item.opts.map((opt, oIdx) => `
-              <button class="opt-btn" id="q-${globalIdx}-o-${oIdx}" onclick="answerQ(${globalIdx}, ${oIdx})">${opt}</button>
+              <button class="opt-btn" id="q-${gIdx}-o-${oIdx}" onclick="answerQ(${gIdx}, ${oIdx})">${escapeHTML(opt)}</button>
             `).join("")}
           </div>
-          <div class="q-exp" id="exp-${globalIdx}">${item.exp}</div>
+          <div class="q-exp" id="exp-${gIdx}">${escapeHTML(item.exp)}</div>
         </div>
       `;
     }).join("");
@@ -737,7 +1277,8 @@ for tick in [10.0, 12.0, 14.0, 20.0]:
   function answerQ(qIdx, oIdx) {
     if (answered.has(qIdx)) return;
     answered.add(qIdx);
-    const q = QUESTIONS[qIdx];
+    const fullList = allQuestions();
+    const q = fullList[qIdx];
     const chosenBtn = document.getElementById(`q-${qIdx}-o-${oIdx}`);
     const rightBtn = document.getElementById(`q-${qIdx}-o-${q.ans}`);
 
@@ -749,10 +1290,13 @@ for tick in [10.0, 12.0, 14.0, 20.0]:
       rightBtn.classList.add("correct");
     }
     document.getElementById(`exp-${qIdx}`).style.display = "block";
-    document.getElementById("quiz-score").textContent = `Score: ${score} / ${QUESTIONS.length}`;
+    document.getElementById("quiz-score").textContent = `Score: ${score} / ${fullList.length}`;
   }
 
-  runSim();
+  // Initialize everything on load
+  renderCustomBlocks();
+  runSim(false);
+  calcBroadcast();
   renderQuiz("ALL");
 </script>
 </body>
