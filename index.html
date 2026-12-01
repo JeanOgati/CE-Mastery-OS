@@ -1,0 +1,1023 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>CE Mastery OS — Interactive Engineering & AI Presentation Hub</title>
+<style>
+  :root {
+    --bg: #070a12;
+    --bg-grid: rgba(56, 189, 248, 0.04);
+    --panel: rgba(15, 23, 42, 0.86);
+    --panel-solid: #0f172a;
+    --card: rgba(30, 41, 59, 0.65);
+    --border: rgba(148, 163, 184, 0.16);
+    --border-glow: rgba(56, 189, 248, 0.45);
+    --text: #f1f5f9;
+    --muted: #94a3b8;
+    --cyan: #38bdf8;
+    --amber: #f59e0b;
+    --emerald: #10b981;
+    --violet: #a78bfa;
+    --rose: #f43f5e;
+    --mono: 'Fira Code', 'JetBrains Mono', 'Consolas', monospace;
+    --sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background-color: var(--bg);
+    background-image:
+      linear-gradient(var(--bg-grid) 1px, transparent 1px),
+      linear-gradient(90deg, var(--bg-grid) 1px, transparent 1px),
+      radial-gradient(circle at 15% 15%, rgba(56, 189, 248, 0.12), transparent 40%),
+      radial-gradient(circle at 85% 80%, rgba(245, 158, 11, 0.09), transparent 45%);
+    background-size: 36px 36px, 36px 36px, 100% 100%, 100% 100%;
+    color: var(--text);
+    font-family: var(--sans);
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+  }
+
+  /* TOP PRESENTATION CHROME */
+  .topbar {
+    backdrop-filter: blur(14px);
+    background: rgba(7, 10, 18, 0.85);
+    border-bottom: 1px solid var(--border);
+    padding: 0.9rem 2rem;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 1rem;
+    position: sticky;
+    top: 0;
+    z-index: 50;
+  }
+
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 0.85rem;
+  }
+  .led-dot {
+    width: 11px;
+    height: 11px;
+    border-radius: 50%;
+    background: var(--emerald);
+    box-shadow: 0 0 12px var(--emerald);
+    animation: pulse 2s infinite;
+  }
+  @keyframes pulse {
+    0%, 100% { opacity: 1; transform: scale(1); }
+    50% { opacity: 0.55; transform: scale(0.88); }
+  }
+  .brand-title {
+    font-weight: 800;
+    font-size: 1.15rem;
+    letter-spacing: -0.02em;
+  }
+  .brand-sub {
+    font-family: var(--mono);
+    font-size: 0.72rem;
+    color: var(--cyan);
+  }
+
+  /* SLIDE NAVIGATION PILLS */
+  .slide-nav {
+    display: flex;
+    gap: 0.45rem;
+    background: rgba(15, 23, 42, 0.9);
+    padding: 0.35rem;
+    border-radius: 12px;
+    border: 1px solid var(--border);
+    overflow-x: auto;
+  }
+  .slide-btn {
+    background: transparent;
+    border: 1px solid transparent;
+    color: var(--muted);
+    font-family: var(--mono);
+    font-size: 0.76rem;
+    font-weight: 600;
+    padding: 0.48rem 0.9rem;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    white-space: nowrap;
+  }
+  .slide-btn:hover { color: var(--text); background: rgba(255,255,255,0.04); }
+  .slide-btn.active {
+    background: linear-gradient(135deg, rgba(56,189,248,0.2), rgba(167,139,250,0.18));
+    color: var(--cyan);
+    border-color: var(--border-glow);
+    box-shadow: 0 0 16px rgba(56, 189, 248, 0.15);
+  }
+
+  .top-actions { display: flex; gap: 0.5rem; }
+  .chip-btn {
+    background: var(--card);
+    border: 1px solid var(--border);
+    color: var(--text);
+    font-size: 0.76rem;
+    font-family: var(--mono);
+    padding: 0.45rem 0.8rem;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: 0.2s;
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+  }
+  .chip-btn:hover { border-color: var(--amber); color: var(--amber); }
+  .chip-btn.primary {
+    background: linear-gradient(135deg, var(--cyan), #0284c7);
+    color: #040811;
+    font-weight: 700;
+    border: none;
+  }
+  .chip-btn.primary:hover { filter: brightness(1.12); color: #040811; }
+
+  /* MAIN STAGE */
+  main {
+    max-width: 1380px;
+    width: 100%;
+    margin: 0 auto;
+    padding: 1.75rem 2rem 3rem;
+    flex: 1;
+  }
+
+  .slide { display: none; animation: fadeIn 0.28s ease; }
+  .slide.active { display: block; }
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(6px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .slide-header {
+    margin-bottom: 1.5rem;
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    flex-wrap: wrap;
+    gap: 1rem;
+  }
+  .slide-kicker {
+    font-family: var(--mono);
+    font-size: 0.76rem;
+    color: var(--amber);
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    margin-bottom: 0.3rem;
+  }
+  .slide-title {
+    font-size: 1.85rem;
+    font-weight: 800;
+    letter-spacing: -0.03em;
+    background: linear-gradient(90deg, #ffffff, #94a3b8);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+
+  /* TELEMETRY KPI STRIP */
+  .telemetry-strip {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 1rem;
+    margin-bottom: 1.75rem;
+  }
+  .tele-card {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 1.15rem 1.3rem;
+    position: relative;
+    overflow: hidden;
+  }
+  .tele-card::before {
+    content: "";
+    position: absolute;
+    top: 0; left: 0; right: 0; height: 2px;
+    background: linear-gradient(90deg, var(--cyan), var(--violet));
+  }
+  .tele-card.amber::before { background: linear-gradient(90deg, var(--amber), var(--rose)); }
+  .tele-card.emerald::before { background: linear-gradient(90deg, var(--emerald), var(--cyan)); }
+  .tele-label { font-family: var(--mono); font-size: 0.72rem; color: var(--muted); text-transform: uppercase; }
+  .tele-val { font-family: var(--mono); font-size: 1.7rem; font-weight: 800; margin: 0.3rem 0; }
+  .tele-foot { font-size: 0.78rem; color: var(--emerald); }
+
+  /* INTERACTIVE SVG CIRCUIT / ARCHITECTURE BOARD */
+  .board-layout {
+    display: grid;
+    grid-template-columns: 1.55fr 1fr;
+    gap: 1.5rem;
+    align-items: stretch;
+  }
+  @media (max-width: 980px) { .board-layout { grid-template-columns: 1fr; } }
+
+  .glass-panel {
+    background: var(--panel);
+    backdrop-filter: blur(12px);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 1.4rem;
+  }
+
+  .svg-stage {
+    background: #050811;
+    border: 1px solid rgba(56, 189, 248, 0.25);
+    border-radius: 12px;
+    padding: 0.75rem;
+    box-shadow: inset 0 0 35px rgba(0, 0, 0, 0.8);
+  }
+  svg { width: 100%; height: auto; display: block; }
+  .node-box { cursor: pointer; transition: all 0.2s ease; }
+  .node-box:hover rect.main-rect { stroke: #f59e0b; stroke-width: 2.5; }
+  .node-box.selected rect.main-rect { stroke: #38bdf8; stroke-width: 3; filter: drop-shadow(0 0 10px rgba(56,189,248,0.5)); }
+
+  .inspector-box {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 1rem;
+  }
+  .code-snippet {
+    background: #04060c;
+    border: 1px solid var(--border);
+    border-left: 3px solid var(--amber);
+    border-radius: 8px;
+    padding: 0.85rem;
+    font-family: var(--mono);
+    font-size: 0.78rem;
+    color: #e2e8f0;
+    overflow-x: auto;
+    white-space: pre;
+    line-height: 1.45;
+  }
+
+  /* MODULE CARDS */
+  .mod-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+    gap: 1.25rem;
+  }
+  .mod-card {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 1.35rem;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 1rem;
+    transition: transform 0.2s ease, border-color 0.2s ease;
+  }
+  .mod-card:hover { transform: translateY(-3px); border-color: var(--border-glow); }
+  .mod-top { display: flex; justify-content: space-between; align-items: center; }
+  .mod-tag {
+    font-family: var(--mono);
+    font-size: 0.74rem;
+    font-weight: 700;
+    padding: 0.2rem 0.6rem;
+    border-radius: 6px;
+    background: rgba(56, 189, 248, 0.14);
+    color: var(--cyan);
+  }
+  .mod-tag.sys { background: rgba(167, 139, 250, 0.15); color: var(--violet); }
+  .status-pill {
+    font-family: var(--mono);
+    font-size: 0.7rem;
+    padding: 0.18rem 0.55rem;
+    border-radius: 999px;
+    border: 1px solid var(--border);
+    color: var(--muted);
+  }
+  .status-pill.next { color: var(--amber); border-color: rgba(245, 158, 11, 0.45); background: rgba(245, 158, 11, 0.1); }
+  .status-pill.done { color: var(--emerald); border-color: rgba(16, 185, 129, 0.45); background: rgba(16, 185, 129, 0.12); }
+
+  .pillar-list { display: flex; flex-direction: column; gap: 0.42rem; font-size: 0.83rem; color: var(--muted); }
+  .pillar-list span.lbl { color: var(--text); font-weight: 600; font-family: var(--mono); font-size: 0.76rem; }
+
+  /* CALENDAR & FORMS */
+  .cal-grid { display: grid; grid-template-columns: 1fr 1.55fr; gap: 1.5rem; }
+  @media (max-width: 900px) { .cal-grid { grid-template-columns: 1fr; } }
+  .field { margin-bottom: 0.85rem; }
+  .field label { display: block; font-family: var(--mono); font-size: 0.74rem; color: var(--muted); margin-bottom: 0.3rem; }
+  input, select, textarea {
+    width: 100%;
+    background: #050811;
+    border: 1px solid var(--border);
+    color: var(--text);
+    padding: 0.55rem 0.75rem;
+    border-radius: 8px;
+    font-size: 0.86rem;
+    font-family: inherit;
+  }
+  input:focus, select:focus, textarea:focus { outline: none; border-color: var(--cyan); }
+
+  .log-item {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-left: 4px solid var(--cyan);
+    border-radius: 10px;
+    padding: 0.9rem 1.1rem;
+    margin-bottom: 0.75rem;
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 1rem;
+  }
+  .log-item.done { border-left-color: var(--emerald); opacity: 0.72; }
+  .log-item.done .log-title { text-decoration: line-through; }
+
+  table { width: 100%; border-collapse: collapse; font-size: 0.84rem; }
+  th, td { padding: 0.75rem; text-align: left; border-bottom: 1px solid var(--border); }
+  th { font-family: var(--mono); font-size: 0.72rem; color: var(--amber); text-transform: uppercase; }
+
+  .slide-footer-nav {
+    display: flex;
+    justify-content: space-between;
+    margin-top: 2rem;
+    padding-top: 1rem;
+    border-top: 1px solid var(--border);
+  }
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="brand">
+    <div class="led-dot" title="System Online"></div>
+    <div>
+      <div class="brand-title">CE MASTERY OS // INTERACTIVE DECK</div>
+      <div class="brand-sub">PYTHON • PROBABILITY • DSA • AI • CLOUD (AWS/RENDER) • SQL • C# • JAVA</div>
+    </div>
+  </div>
+
+  <nav class="slide-nav">
+    <button class="slide-btn active" data-slide="0" onclick="goSlide(0)">01 // SYSTEM ARCHITECTURE</button>
+    <button class="slide-btn" data-slide="1" onclick="goSlide(1)">02 // 8-MODULE CURRICULUM</button>
+    <button class="slide-btn" data-slide="2" onclick="goSlide(2)">03 // LIVE SCHEDULE & LOGS</button>
+    <button class="slide-btn" data-slide="3" onclick="goSlide(3)">04 // REPOS & GITHUB DEPLOY</button>
+  </nav>
+
+  <div class="top-actions">
+    <button class="chip-btn" onclick="exportJSON()">⬇ Export JSON</button>
+    <label class="chip-btn" style="cursor:pointer;">
+      ⬆ Import <input type="file" accept=".json" style="display:none" onchange="importJSON(event)" />
+    </label>
+  </div>
+</header>
+
+<main>
+  <!-- TELEMETRY BAR (VISIBLE ACROSS ALL SLIDES) -->
+  <div class="telemetry-strip">
+    <div class="tele-card">
+      <div class="tele-label">Curriculum Mastery</div>
+      <div class="tele-val" id="kpi-mod">1 / 9</div>
+      <div class="tele-foot">Foundations Complete • M1 Next</div>
+    </div>
+    <div class="tele-card amber">
+      <div class="tele-label">Scheduled Lab Sessions</div>
+      <div class="tele-val" id="kpi-sched">2</div>
+      <div class="tele-foot" id="kpi-sched-sub">1 done • 1 queued</div>
+    </div>
+    <div class="tele-card emerald">
+      <div class="tele-label">Active Production Tracks</div>
+      <div class="tele-val">2 Systems</div>
+      <div class="tele-foot">Quant Engine + MEME Office PMS</div>
+    </div>
+    <div class="tele-card">
+      <div class="tele-label">Target Cloud & Stack</div>
+      <div class="tele-val" style="font-size:1.3rem; padding-top:0.35rem;">AWS + Render</div>
+      <div class="tele-foot">Docker • FastAPI • PostgreSQL • C#/Java</div>
+    </div>
+  </div>
+
+  <!-- SLIDE 01: INTERACTIVE HARDWARE-STYLE SYSTEM ARCHITECTURE -->
+  <section class="slide active" id="slide-0">
+    <div class="slide-header">
+      <div>
+        <div class="slide-kicker">Slide 01 // Interactive Architecture & Signal Flow</div>
+        <h1 class="slide-title">How Your Disciplines & Capstone Builds Connect</h1>
+      </div>
+      <button class="chip-btn primary" onclick="goSlide(1)">Explore 8-Module Roadmap →</button>
+    </div>
+
+    <div class="board-layout">
+      <div class="glass-panel">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:0.85rem;">
+          <span style="font-family:var(--mono); font-size:0.78rem; color:var(--cyan);">CLICK ANY COMPONENT NODE TO INSPECT PIPELINE & CODE</span>
+          <span style="font-family:var(--mono); font-size:0.72rem; color:var(--muted);">BUS: JSON / REST / SQL</span>
+        </div>
+        <div class="svg-stage">
+          <svg viewBox="0 0 760 430" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <marker id="arrow-cyan" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                <path d="M 0 1 L 10 5 L 0 9 z" fill="#38bdf8" />
+              </marker>
+              <marker id="arrow-amber" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                <path d="M 0 1 L 10 5 L 0 9 z" fill="#f59e0b" />
+              </marker>
+            </defs>
+
+            <!-- SIGNAL TRACES -->
+            <path d="M 210 75 L 285 75" stroke="#38bdf8" stroke-width="2.2" marker-end="url(#arrow-cyan)" />
+            <path d="M 475 75 L 550 75" stroke="#38bdf8" stroke-width="2.2" marker-end="url(#arrow-cyan)" />
+            <path d="M 380 120 L 380 175" stroke="#f59e0b" stroke-width="2.2" stroke-dasharray="5,4" marker-end="url(#arrow-amber)" />
+            <path d="M 285 225 L 210 225" stroke="#38bdf8" stroke-width="2.2" marker-end="url(#arrow-cyan)" />
+            <path d="M 475 225 L 550 225" stroke="#38bdf8" stroke-width="2.2" marker-end="url(#arrow-cyan)" />
+            <path d="M 115 275 L 115 330 L 285 365" stroke="#a78bfa" stroke-width="2" marker-end="url(#arrow-cyan)" />
+            <path d="M 645 275 L 645 330 L 475 365" stroke="#a78bfa" stroke-width="2" marker-end="url(#arrow-cyan)" />
+
+            <!-- NODE 1: MATH & PROBABILITY -->
+            <g class="node-box selected" id="node-math" onclick="inspectNode('math')">
+              <rect class="main-rect" x="20" y="30" width="190" height="90" rx="10" fill="#0f172a" stroke="#38bdf8" stroke-width="2" />
+              <text x="34" y="54" fill="#f59e0b" font-family="monospace" font-size="11" font-weight="bold">LAYER 01 // MATH CORE</text>
+              <text x="34" y="76" fill="#f8fafc" font-family="sans-serif" font-size="14" font-weight="bold">Probability &amp; Linear Alg</text>
+              <text x="34" y="98" fill="#94a3b8" font-family="monospace" font-size="11">μ, σ², Bayes, Gradients</text>
+            </g>
+
+            <!-- NODE 2: PYTHON, NUMPY & DSA -->
+            <g class="node-box" id="node-dsa" onclick="inspectNode('dsa')">
+              <rect class="main-rect" x="285" y="30" width="190" height="90" rx="10" fill="#0f172a" stroke="#475569" stroke-width="2" />
+              <text x="299" y="54" fill="#38bdf8" font-family="monospace" font-size="11" font-weight="bold">LAYER 02 // ALGORITHMS</text>
+              <text x="299" y="76" fill="#f8fafc" font-family="sans-serif" font-size="14" font-weight="bold">NumPy &amp; O(1) Structures</text>
+              <text x="299" y="98" fill="#94a3b8" font-family="monospace" font-size="11">Deque, HashMaps, Trees</text>
+            </g>
+
+            <!-- NODE 3: AI & PYTORCH / SKLEARN -->
+            <g class="node-box" id="node-ai" onclick="inspectNode('ai')">
+              <rect class="main-rect" x="550" y="30" width="190" height="90" rx="10" fill="#0f172a" stroke="#475569" stroke-width="2" />
+              <text x="564" y="54" fill="#10b981" font-family="monospace" font-size="11" font-weight="bold">LAYER 03 // AI ENGINE</text>
+              <text x="564" y="76" fill="#f8fafc" font-family="sans-serif" font-size="14" font-weight="bold">ML, PyTorch &amp; RAG</text>
+              <text x="564" y="98" fill="#94a3b8" font-family="monospace" font-size="11">Colab Pro GPU Training</text>
+            </g>
+
+            <!-- NODE 4: FASTAPI & DOCKER -->
+            <g class="node-box" id="node-api" onclick="inspectNode('api')">
+              <rect class="main-rect" x="285" y="175" width="190" height="95" rx="10" fill="#131c31" stroke="#f59e0b" stroke-width="2" />
+              <text x="299" y="199" fill="#f59e0b" font-family="monospace" font-size="11" font-weight="bold">HUB // CLOUD GATEWAY</text>
+              <text x="299" y="221" fill="#f8fafc" font-family="sans-serif" font-size="14" font-weight="bold">FastAPI + Docker + AWS</text>
+              <text x="299" y="243" fill="#94a3b8" font-family="monospace" font-size="11">REST JSON &amp; Render Live</text>
+            </g>
+
+            <!-- NODE 5: QUANT TRADING CAPSTONE -->
+            <g class="node-box" id="node-quant" onclick="inspectNode('quant')">
+              <rect class="main-rect" x="20" y="175" width="190" height="95" rx="10" fill="#0f172a" stroke="#475569" stroke-width="2" />
+              <text x="34" y="199" fill="#38bdf8" font-family="monospace" font-size="11" font-weight="bold">BUILD A // FINTECH</text>
+              <text x="34" y="221" fill="#f8fafc" font-family="sans-serif" font-size="14" font-weight="bold">Quant Trading Engine</text>
+              <text x="34" y="243" fill="#94a3b8" font-family="monospace" font-size="11">Tick Filter, VaR &amp; Signals</text>
+            </g>
+
+            <!-- NODE 6: MEME OFFICE PMS CAPSTONE -->
+            <g class="node-box" id="node-meme" onclick="inspectNode('meme')">
+              <rect class="main-rect" x="550" y="175" width="190" height="95" rx="10" fill="#0f172a" stroke="#475569" stroke-width="2" />
+              <text x="564" y="199" fill="#10b981" font-family="monospace" font-size="11" font-weight="bold">BUILD B // ENTERPRISE</text>
+              <text x="564" y="221" fill="#f8fafc" font-family="sans-serif" font-size="14" font-weight="bold">MEME Office PMS</text>
+              <text x="564" y="243" fill="#94a3b8" font-family="monospace" font-size="11">Rent AI, Tickets &amp; Leases</text>
+            </g>
+
+            <!-- NODE 7: CE SYSTEMS (SQL, C#, JAVA, OS) -->
+            <g class="node-box" id="node-systems" onclick="inspectNode('systems')">
+              <rect class="main-rect" x="285" y="325" width="190" height="85" rx="10" fill="#0f172a" stroke="#a78bfa" stroke-width="2" />
+              <text x="299" y="348" fill="#a78bfa" font-family="monospace" font-size="11" font-weight="bold">LAYER 04 // CE SYSTEMS</text>
+              <text x="299" y="369" fill="#f8fafc" font-family="sans-serif" font-size="14" font-weight="bold">SQL, C# (.NET) &amp; Java</text>
+              <text x="299" y="390" fill="#94a3b8" font-family="monospace" font-size="11">B-Trees, JVM/CLR &amp; TCP</text>
+            </g>
+          </svg>
+        </div>
+      </div>
+
+      <!-- RIGHT SIDE LIVE NODE INSPECTOR -->
+      <div class="glass-panel inspector-box" id="node-inspector">
+        <div>
+          <div style="font-family:var(--mono); font-size:0.74rem; color:var(--amber);" id="insp-kicker">SELECTED NODE // LAYER 01</div>
+          <h2 style="font-size:1.25rem; margin:0.35rem 0 0.75rem;" id="insp-title">Probability, Statistics &amp; Linear Algebra</h2>
+          <p style="font-size:0.88rem; color:var(--muted); margin-bottom:1rem;" id="insp-desc">
+            The mathematical engine behind both your semester coursework and real-world systems: modeling market return distributions, filtering sensor noise, and computing loss gradients.
+          </p>
+          <div style="font-family:var(--mono); font-size:0.74rem; color:var(--cyan); margin-bottom:0.4rem;">LIVE CODE / FORMULA PREVIEW:</div>
+          <div class="code-snippet" id="insp-code"># Gaussian Return &amp; Volatility (Module 1)
+import numpy as np
+returns = np.random.normal(loc=0.001, scale=0.02, size=1000)
+mu, sigma = returns.mean(), returns.std()</div>
+        </div>
+        <div style="display:flex; justify-content:space-between; align-items:center; padding-top:0.85rem; border-top:1px solid var(--border);">
+          <span style="font-family:var(--mono); font-size:0.75rem; color:var(--emerald);" id="insp-mods">Modules: M1, M2, M3, M4</span>
+          <button class="chip-btn primary" onclick="goSlide(1)">Go to Modules →</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="slide-footer-nav">
+      <span style="font-family:var(--mono); font-size:0.76rem; color:var(--muted);">SLIDE 01 OF 04</span>
+      <button class="chip-btn" onclick="goSlide(1)">Next: 8-Module Curriculum →</button>
+    </div>
+  </section>
+
+  <!-- SLIDE 02: 8-MODULE CURRICULUM -->
+  <section class="slide" id="slide-1">
+    <div class="slide-header">
+      <div>
+        <div class="slide-kicker">Slide 02 // Depth-First Engineering Curriculum</div>
+        <h1 class="slide-title">8 Interlocking Modules (HTML Decks + Colab Pro Labs)</h1>
+      </div>
+      <span style="font-family:var(--mono); font-size:0.76rem; color:var(--cyan);">EDIT MODULES_DATA IN ANTIGRAVITY TO EXPAND</span>
+    </div>
+
+    <div class="mod-grid" id="module-grid"></div>
+
+    <div class="slide-footer-nav">
+      <button class="chip-btn" onclick="goSlide(0)">← Previous: Architecture</button>
+      <button class="chip-btn" onclick="goSlide(2)">Next: Study Calendar &amp; Logs →</button>
+    </div>
+  </section>
+
+  <!-- SLIDE 03: INTERACTIVE CALENDAR & STUDY LOG -->
+  <section class="slide" id="slide-2">
+    <div class="slide-header">
+      <div>
+        <div class="slide-kicker">Slide 03 // MEME Office Style Schedule &amp; Revision Log</div>
+        <h1 class="slide-title">Study Calendar, Lab Tracker &amp; Formula Notes</h1>
+      </div>
+    </div>
+
+    <div class="cal-grid">
+      <div class="glass-panel">
+        <h3 style="font-size:1rem; margin-bottom:1rem; color:var(--cyan);">+ Schedule New Lab / Study Block</h3>
+        <form onsubmit="addEntry(event)">
+          <div class="field">
+            <label>DATE</label>
+            <input type="date" id="f-date" required />
+          </div>
+          <div class="field">
+            <label>COURSE / TRACK</label>
+            <select id="f-track">
+              <option value="M1: NumPy + Gaussian + O(1)">M1: NumPy + Gaussian Math + O(1) Algo</option>
+              <option value="M2: Pandas + Bayes + FastAPI">M2: Pandas + Bayes + FastAPI</option>
+              <option value="M3: ML + Linear Alg + Trees">M3: Scikit-Learn + Optimization + Trees</option>
+              <option value="M4: PyTorch + Docker">M4: Deep Learning + Docker Containers</option>
+              <option value="M5: AWS/Render Cloud + LLMs">M5: AWS/Render Deployment + RAG</option>
+              <option value="M6: PostgreSQL & Indexing">M6: Relational SQL &amp; B-Tree Indexing</option>
+              <option value="M7: C# (.NET) & Java (Spring)">M7: C# (.NET) &amp; Java (Spring Boot)</option>
+              <option value="M8: OS, Architecture & Networks">M8: Computer Architecture, OS &amp; TCP/IP</option>
+              <option value="Quant Trading Engine">Capstone: Quantitative Trading Engine</option>
+              <option value="MEME Office PMS">Capstone: MEME Office Property System</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>DELIVERABLE / TOPIC</label>
+            <input type="text" id="f-title" placeholder="e.g., Complete M1 HTML Quiz &amp; Colab Notebook" required />
+          </div>
+          <div class="field">
+            <label>TOOL / ENVIRONMENT</label>
+            <input type="text" id="f-env" placeholder="e.g., Antigravity + Colab Pro" />
+          </div>
+          <div class="field">
+            <label>KEY FORMULAS / TAKEAWAYS</label>
+            <textarea id="f-notes" rows="3" placeholder="Write equations, Big-O notes, or bugs solved..."></textarea>
+          </div>
+          <button type="submit" class="chip-btn primary" style="width:100%; justify-content:center; padding:0.65rem;">Save Entry to Hub</button>
+        </form>
+      </div>
+
+      <div class="glass-panel">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:1rem;">
+          <h3 style="font-size:1rem;">Timeline &amp; Completed Milestones</h3>
+          <select id="f-filter" onchange="renderEntries()" style="width:auto; font-size:0.78rem; padding:0.35rem 0.6rem;">
+            <option value="all">All Sessions</option>
+            <option value="pending">Pending</option>
+            <option value="done">Completed</option>
+          </select>
+        </div>
+        <div id="entry-list"></div>
+      </div>
+    </div>
+
+    <div class="slide-footer-nav">
+      <button class="chip-btn" onclick="goSlide(1)">← Previous: Curriculum</button>
+      <button class="chip-btn" onclick="goSlide(3)">Next: GitHub &amp; Project Registry →</button>
+    </div>
+  </section>
+
+  <!-- SLIDE 04: REPO REGISTRY & GITHUB PAGES WORKFLOW -->
+  <section class="slide" id="slide-3">
+    <div class="slide-header">
+      <div>
+        <div class="slide-kicker">Slide 04 // Portfolio &amp; Collaboration Setup</div>
+        <h1 class="slide-title">Tool Links, Antigravity Structure &amp; GitHub Pages</h1>
+      </div>
+      <button class="chip-btn primary" onclick="addProjectPrompt()">+ Add Repo / Endpoint</button>
+    </div>
+
+    <div class="glass-panel" style="margin-bottom:1.5rem;">
+      <table>
+        <thead>
+          <tr>
+            <th>System / Tool</th>
+            <th>Stack</th>
+            <th>Path / Live Endpoint</th>
+            <th>Modules</th>
+            <th>Launch</th>
+          </tr>
+        </thead>
+        <tbody id="project-table"></tbody>
+      </table>
+    </div>
+
+    <div class="board-layout">
+      <div class="glass-panel">
+        <h3 style="font-size:0.98rem; color:var(--amber); margin-bottom:0.75rem;">1. Push to GitHub Pages (Live Immediately)</h3>
+        <p style="font-size:0.84rem; color:var(--muted); margin-bottom:0.75rem;">
+          You do <strong>not</strong> need a backend server first. Run these 4 commands inside Antigravity's terminal inside your <code>CE-Mastery-OS/</code> folder to make this web app live for you and your colleagues:
+        </p>
+        <div class="code-snippet">git init
+git add .
+git commit -m "Initialize CE Mastery OS Hub"
+git branch -M main
+git remote add origin https://github.com/YOUR_USERNAME/CE-Mastery-OS.git
+git push -u origin main
+# Then on GitHub: Settings -> Pages -> Source: main / (root) -> Save!</div>
+      </div>
+      <div class="glass-panel">
+        <h3 style="font-size:0.98rem; color:var(--cyan); margin-bottom:0.75rem;">2. Folder Tree for Antigravity Expansion</h3>
+        <div class="code-snippet">CE-Mastery-OS/
+├── index.html                 # Master Presentation &amp; Calendar Hub
+├── modules/
+│   ├── module_01.html         # M1: NumPy + Gaussian + O(1) + REST
+│   ├── module_02.html         # M2: Pandas + Bayes + HashMaps + FastAPI
+│   └── ...                    # Add module_03..08 as we build them
+├── colab_notebooks/           # Saved Colab Pro .ipynb labs
+└── capstone_builds/
+    ├── quant_trading_engine/  # Python + Math + AWS/Render
+    └── meme_office_pms/       # PostgreSQL + C#/.NET + Java</div>
+      </div>
+    </div>
+
+    <div class="slide-footer-nav">
+      <button class="chip-btn" onclick="goSlide(2)">← Previous: Schedule &amp; Logs</button>
+      <button class="chip-btn primary" onclick="goSlide(0)">↺ Back to Slide 01</button>
+    </div>
+  </section>
+</main>
+
+<script>
+  const NODE_DETAILS = {
+    math: {
+      kicker: "SELECTED NODE // LAYER 01",
+      title: "Probability, Statistics & Linear Algebra",
+      desc: "The mathematical backbone of your semester coursework and real-world engineering: modeling Gaussian white noise, Bayesian probability updates, covariance matrices, and gradient descent optimization.",
+      code: "# Gaussian Return & Volatility (Module 1)
+import numpy as np
+returns = np.random.normal(loc=0.001, scale=0.02, size=1000)
+mu, sigma = returns.mean(), returns.std()",
+      mods: "Connected Modules: M1, M2, M3, M4"
+    },
+    dsa: {
+      kicker: "SELECTED NODE // LAYER 02",
+      title: "Python Vectorization & O(1) Data Structures",
+      desc: "Replacing slow nested loops with C-speed NumPy arrays, O(1) circular buffers (deque) for streaming market ticks, hash maps for instant lookups, and trees/heaps for priority scheduling.",
+      code: "# O(1) Circular Sliding Window (Module 1)
+from collections import deque
+window = deque(maxlen=50)
+window.append(104.25)  # Drops oldest in O(1) time",
+      mods: "Connected Modules: M1, M2, M3, M8"
+    },
+    ai: {
+      kicker: "SELECTED NODE // LAYER 03",
+      title: "Machine Learning, PyTorch & LLM RAG",
+      desc: "Trained on your Google Colab Pro GPUs: predicting property rent/maintenance anomalies, classifying market regimes with Scikit-Learn & PyTorch, and querying lease/trade docs via vector RAG.",
+      code: "# Linear / Neural Inference Pipeline (M3 - M4)
+pred_rent = model.predict(property_features)
+prob_regime = torch.softmax(logits, dim=-1)",
+      mods: "Connected Modules: M3, M4, M5"
+    },
+    api: {
+      kicker: "SELECTED NODE // CLOUD GATEWAY",
+      title: "FastAPI, Docker Containers & AWS / Render",
+      desc: "Exposing your Python AI and math engines as clean JSON REST APIs, containerizing them identically with Docker, and deploying to Render (instant HTTPS) and AWS (EC2/RDS/IAM).",
+      code: "# FastAPI Prediction Endpoint (Module 2 - M5)
+@app.post('/api/v1/signal')
+async def get_signal(tick: MarketTick):
+    return {'z_score': compute_z(tick.price)}",
+      mods: "Connected Modules: M1, M2, M4, M5"
+    },
+    quant: {
+      kicker: "CAPSTONE BUILD A // FINTECH",
+      title: "Quantitative Trading & Risk Engine",
+      desc: "Ingests real-time OHLCV price ticks, filters noise in O(1) time, computes rolling Sharpe ratio & Bayesian win probabilities, and serves automated risk-sized signals via cloud API.",
+      code: "# Kelly / Volatility Position Sizing
+kelly_fraction = (win_prob * payoff - (1 - win_prob)) / payoff",
+      mods: "Connected Modules: M1, M2, M3, M5, M8"
+    },
+    meme: {
+      kicker: "CAPSTONE BUILD B // ENTERPRISE",
+      title: "MEME Office Property Management System",
+      desc: "Scales your task/property tracker into a full enterprise platform: PostgreSQL relational ledger for units & leases, AI rent/maintenance predictor, and C# (.NET) / Java Spring microservices.",
+      code: "-- PostgreSQL Indexed Lease Query (Module 6)
+SELECT unit_id, SUM(amount) FROM rent_ledger
+WHERE status = 'PAID' GROUP BY unit_id;",
+      mods: "Connected Modules: M2, M3, M5, M6, M7"
+    },
+    systems: {
+      kicker: "SELECTED NODE // LAYER 04",
+      title: "CE Systems: SQL, C# (.NET), Java & OS Architecture",
+      desc: "Completing your Computer Engineering mastery: B-Tree database indexing, strongly-typed C# & Java enterprise backends, JVM/CLR memory models, multithreading, and TCP/WebSocket networking.",
+      code: "// C# (.NET) / Java Enterprise Decimal Precision
+decimal monthlyRent = 4250.00m;
+Console.WriteLine($"Ledger Verified: {monthlyRent:C}");",
+      mods: "Connected Modules: M6, M7, M8"
+    }
+  };
+
+  const MODULES_DATA = [
+    {
+      id: "M1", tier: "core", status: "next", statusLabel: "UP NEXT (BUILD NOW)",
+      title: "Vectorized Compute, Gaussian Probability & O(1) Buffers",
+      file: "modules/module_01.html",
+      ai: "NumPy Arrays, Broadcasting, Axes & Memory Layout",
+      math: "Random Variables, Mean (μ), Variance (σ²), Covariance, Gaussian Noise",
+      dsa: "Big-O (O(1) vs O(n)), Circular Buffers (collections.deque)",
+      cloud: "HTTP Lifecycle, JSON Schemas & REST Fundamentals"
+    },
+    {
+      id: "M2", tier: "core", status: "planned", statusLabel: "PLANNED",
+      title: "Tabular Pipelines, Bayesian Inference & FastAPI",
+      file: "modules/module_02.html",
+      ai: "Pandas Time-Series Resampling & Feature Engineering",
+      math: "Conditional Probability, Bayes' Theorem & Hypothesis Testing",
+      dsa: "Hash Maps (dict/set), O(1) Lookups & Binary Search O(log n)",
+      cloud: "FastAPI (GET/POST), Pydantic Schemas & Async Endpoints"
+    },
+    {
+      id: "M3", tier: "core", status: "planned", statusLabel: "PLANNED",
+      title: "Classical ML, Gradient Descent & Tree Structures",
+      file: "modules/module_03.html",
+      ai: "Scikit-Learn Regression, Classification & Cross-Validation",
+      math: "Linear Algebra (Dot Products, Matrices) & Gradient Descent",
+      dsa: "Binary Search Trees, Decision Trees & Priority Queues (Heaps)",
+      cloud: "API Keys / JWT Auth, Rate Limiting & Pytest Suites"
+    },
+    {
+      id: "M4", tier: "core", status: "planned", statusLabel: "PLANNED",
+      title: "Deep Learning, Information Theory & Docker",
+      file: "modules/module_04.html",
+      ai: "PyTorch Tensors, Autograd, MLP & Sequence Models",
+      math: "Softmax Probabilities, Cross-Entropy Loss & KL Divergence",
+      dsa: "Directed Acyclic Graphs (DAGs) & Backprop Compute Graphs",
+      cloud: "Dockerfiles, Multi-Container Compose & Env Secrets"
+    },
+    {
+      id: "M5", tier: "core", status: "planned", statusLabel: "PLANNED",
+      title: "AWS & Render Cloud Deployment, LLMs & RAG",
+      file: "modules/module_05.html",
+      ai: "LLM APIs, Embeddings & Retrieval-Augmented Generation (RAG)",
+      math: "Cosine Similarity & High-Dimensional Vector Spaces",
+      dsa: "Approximate Nearest Neighbor (ANN) Search & LRU Caching",
+      cloud: "AWS (EC2/IAM) + Render Auto-Deploy + GitHub Actions CI/CD"
+    },
+    {
+      id: "M6", tier: "sys", status: "planned", statusLabel: "CE SYSTEMS",
+      title: "Relational Databases, SQL & Storage Engine Internals",
+      file: "modules/module_06.html",
+      ai: "Feature Stores & Analytical SQL Window Aggregations",
+      math: "Relational Algebra & Set Theory",
+      dsa: "B-Trees, B+ Trees, Hash Indexes & EXPLAIN Query Plans",
+      cloud: "PostgreSQL (AWS RDS / Supabase), 3NF & ACID Transactions"
+    },
+    {
+      id: "M7", tier: "sys", status: "planned", statusLabel: "CE SYSTEMS",
+      title: "Enterprise Backend Mastery: C# (.NET) & Java (Spring)",
+      file: "modules/module_07.html",
+      ai: "Consuming Python ML Inference APIs from Enterprise Services",
+      math: "Fixed-Point Decimal Precision for Rent & Trading Ledgers",
+      dsa: "Generics, Collections, LINQ / Streams & Async Concurrency",
+      cloud: "ASP.NET Core Web API & Java Spring Boot Microservices"
+    },
+    {
+      id: "M8", tier: "sys", status: "planned", statusLabel: "CE SYSTEMS",
+      title: "Computer Architecture, OS Concurrency & Networking",
+      file: "modules/module_08.html",
+      ai: "CPU vs GPU Execution, Batching & Low-Latency Inference",
+      math: "Queueing Theory, Latency Percentiles (p95/p99) & Reliability",
+      dsa: "Lock-Free Ring Buffers, Mutexes, Semaphores & Thread Pools",
+      cloud: "TCP/IP, WebSockets, TLS Handshakes & CAP Theorem"
+    }
+  ];
+
+  let state = JSON.parse(localStorage.getItem("ce_mastery_os_v2")) || {
+    completedMods: [],
+    entries: [
+      {
+        id: 1,
+        date: "2026-12-01",
+        track: "Foundations (Completed)",
+        title: "Python Syntax, Loops, Functions & Intro NumPy",
+        env: "Chat + Interactive Quizzes",
+        notes: "Completed variables, f-strings, range() indexing, while loops, dicts/lists, def/return, and np.array basics.",
+        done: true
+      },
+      {
+        id: 2,
+        date: "2026-12-02",
+        track: "M1: NumPy + Gaussian + O(1)",
+        title: "Build & Complete Module 1 Interactive Deck + Colab Signal Filter",
+        env: "Antigravity + Colab Pro",
+        notes: "Next session: Vectorized NumPy, Gaussian noise stats, O(1) circular buffer, and JSON telemetry schemas.",
+        done: false
+      }
+    ],
+    projects: [
+      { name: "CE Mastery OS (This Web App)", stack: "HTML5 / CSS3 / JS + GitHub Pages", loc: "./index.html", mods: "M1 – M8", url: "#" },
+      { name: "Quantitative Trading Engine", stack: "Python + NumPy + FastAPI + AWS/Render", loc: "capstone_builds/quant_trading_engine/", mods: "M1, M2, M3, M5, M8", url: "#" },
+      { name: "MEME Office Property System", stack: "PostgreSQL + C# (.NET) + Java + AI", loc: "capstone_builds/meme_office_pms/", mods: "M2, M3, M5, M6, M7", url: "#" },
+      { name: "Google Colab Pro GPU Lab", stack: "Jupyter / Python / PyTorch", loc: "https://colab.research.google.com", mods: "M1 – M5", url: "https://colab.research.google.com" },
+      { name: "Render & AWS Cloud Console", stack: "Docker + Cloud Hosting", loc: "https://dashboard.render.com", mods: "M4, M5, M6", url: "https://dashboard.render.com" }
+    ]
+  };
+
+  function save() {
+    localStorage.setItem("ce_mastery_os_v2", JSON.stringify(state));
+    updateKPIs();
+  }
+
+  function goSlide(idx) {
+    document.querySelectorAll(".slide-btn").forEach((b, i) => b.classList.toggle("active", i === idx));
+    document.querySelectorAll(".slide").forEach((s, i) => s.classList.toggle("active", i === idx));
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }
+
+  function inspectNode(key) {
+    const data = NODE_DETAILS[key];
+    if (!data) return;
+    document.querySelectorAll(".node-box").forEach(n => n.classList.remove("selected"));
+    document.getElementById("node-" + key).classList.add("selected");
+    document.getElementById("insp-kicker").textContent = data.kicker;
+    document.getElementById("insp-title").textContent = data.title;
+    document.getElementById("insp-desc").textContent = data.desc;
+    document.getElementById("insp-code").textContent = data.code;
+    document.getElementById("insp-mods").textContent = data.mods;
+  }
+
+  function toggleMod(id) {
+    if (state.completedMods.includes(id)) {
+      state.completedMods = state.completedMods.filter(x => x !== id);
+    } else {
+      state.completedMods.push(id);
+    }
+    save();
+    renderModules();
+  }
+
+  function renderModules() {
+    const grid = document.getElementById("module-grid");
+    grid.innerHTML = MODULES_DATA.map(m => {
+      const done = state.completedMods.includes(m.id);
+      return `
+        <div class="mod-card">
+          <div>
+            <div class="mod-top">
+              <span class="mod-tag ${m.tier === 'sys' ? 'sys' : ''}">${m.id} // ${m.tier === 'sys' ? 'CE SYSTEMS' : 'SEMESTER CORE'}</span>
+              <span class="status-pill ${done ? 'done' : m.status}">${done ? 'MASTERED ✓' : m.statusLabel}</span>
+            </div>
+            <h3 style="font-size:1.05rem; margin:0.65rem 0 0.85rem;">${m.title}</h3>
+            <div class="pillar-list">
+              <div><span class="lbl">[AI/PY]</span> ${m.ai}</div>
+              <div><span class="lbl">[MATH] </span> ${m.math}</div>
+              <div><span class="lbl">[DSA]  </span> ${m.dsa}</div>
+              <div><span class="lbl">[CLOUD]</span> ${m.cloud}</div>
+            </div>
+          </div>
+          <div style="display:flex; justify-content:space-between; align-items:center; padding-top:0.85rem; border-top:1px solid var(--border); gap:0.5rem;">
+            <a class="chip-btn primary" href="${m.file}" target="_blank">Launch Deck ↗</a>
+            <button class="chip-btn" onclick="toggleMod('${m.id}')">${done ? '✓ Mastered' : 'Mark Done'}</button>
+          </div>
+        </div>
+      `;
+    }).join("");
+  }
+
+  function addEntry(e) {
+    e.preventDefault();
+    state.entries.unshift({
+      id: Date.now(),
+      date: document.getElementById("f-date").value,
+      track: document.getElementById("f-track").value,
+      title: document.getElementById("f-title").value,
+      env: document.getElementById("f-env").value || "Antigravity / Colab",
+      notes: document.getElementById("f-notes").value,
+      done: false
+    });
+    save();
+    renderEntries();
+    e.target.reset();
+    document.getElementById("f-date").valueAsDate = new Date();
+  }
+
+  function toggleEntry(id) {
+    const item = state.entries.find(x => x.id === id);
+    if (item) item.done = !item.done;
+    save();
+    renderEntries();
+  }
+
+  function delEntry(id) {
+    state.entries = state.entries.filter(x => x.id !== id);
+    save();
+    renderEntries();
+  }
+
+  function renderEntries() {
+    const filter = document.getElementById("f-filter").value;
+    const list = document.getElementById("entry-list");
+    const items = state.entries.filter(x => filter === "all" ? true : filter === "done" ? x.done : !x.done);
+    if (!items.length) {
+      list.innerHTML = `<p style="color:var(--muted); font-size:0.85rem;">No entries in this view yet.</p>`;
+      return;
+    }
+    list.innerHTML = items.map(x => `
+      <div class="log-item ${x.done ? 'done' : ''}">
+        <div>
+          <div style="font-family:var(--mono); font-size:0.72rem; color:var(--amber); margin-bottom:0.2rem;">${x.date} • ${x.track} • [${x.env}]</div>
+          <div class="log-title" style="font-weight:700; font-size:0.95rem;">${x.title}</div>
+          ${x.notes ? `<div style="font-size:0.82rem; color:var(--muted); margin-top:0.3rem;">${x.notes}</div>` : ''}
+        </div>
+        <div style="display:flex; gap:0.4rem; flex-shrink:0;">
+          <button class="chip-btn" onclick="toggleEntry(${x.id})">${x.done ? '✓' : 'Done'}</button>
+          <button class="chip-btn" style="color:var(--rose);" onclick="delEntry(${x.id})">✕</button>
+        </div>
+      </div>
+    `).join("");
+  }
+
+  function renderProjects() {
+    document.getElementById("project-table").innerHTML = state.projects.map(p => `
+      <tr>
+        <td><strong>${p.name}</strong></td>
+        <td style="font-family:var(--mono); font-size:0.78rem; color:var(--muted);">${p.stack}</td>
+        <td style="font-family:var(--mono); font-size:0.78rem; color:var(--cyan);">${p.loc}</td>
+        <td style="font-family:var(--mono); font-size:0.78rem;">${p.mods}</td>
+        <td>${p.url && p.url !== "#" ? `<a class="chip-btn" href="${p.url}" target="_blank">Open ↗</a>` : `<span style="font-family:var(--mono); font-size:0.74rem; color:var(--muted);">Local Repo</span>`}</td>
+      </tr>
+    `).join("");
+  }
+
+  function addProjectPrompt() {
+    const name = prompt("System / Tool Name:");
+    if (!name) return;
+    const stack = prompt("Tech Stack:", "Python + FastAPI + Cloud");
+    const loc = prompt("Path or Live URL:", "capstone_builds/");
+    const mods = prompt("Modules:", "M1, M2");
+    state.projects.push({ name, stack, loc, mods, url: loc.startsWith("http") ? loc : "#" });
+    save();
+    renderProjects();
+  }
+
+  function updateKPIs() {
+    const total = state.entries.length;
+    const done = state.entries.filter(x => x.done).length;
+    document.getElementById("kpi-sched").textContent = total;
+    document.getElementById("kpi-sched-sub").textContent = `${done} done • ${total - done} queued`;
+    document.getElementById("kpi-mod").textContent = `${1 + state.completedMods.length} / 9`;
+  }
+
+  function exportJSON() {
+    const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = "ce_mastery_os_backup.json";
+    a.click();
+  }
+
+  function importJSON(e) {
+    const file = e.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = ev => {
+      try {
+        const parsed = JSON.parse(ev.target.result);
+        if (parsed.entries && parsed.projects) {
+          state = parsed;
+          save();
+          renderModules();
+          renderEntries();
+          renderProjects();
+          alert("State restored!");
+        }
+      } catch { alert("Invalid JSON file."); }
+    };
+    reader.readAsText(file);
+  }
+
+  document.getElementById("f-date").valueAsDate = new Date();
+  renderModules();
+  renderEntries();
+  renderProjects();
+  updateKPIs();
+</script>
+</body>
+</html>
