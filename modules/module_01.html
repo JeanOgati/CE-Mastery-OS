@@ -1,0 +1,759 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Module 01 // Vectorized Compute, Gaussian Probability, O(1) Buffers & REST/JSON</title>
+<style>
+  :root {
+    --bg: #070a12;
+    --grid: rgba(56, 189, 248, 0.04);
+    --panel: rgba(15, 23, 42, 0.88);
+    --card: rgba(30, 41, 59, 0.65);
+    --border: rgba(148, 163, 184, 0.16);
+    --glow: rgba(56, 189, 248, 0.45);
+    --text: #f1f5f9;
+    --muted: #94a3b8;
+    --cyan: #38bdf8;
+    --amber: #f59e0b;
+    --emerald: #10b981;
+    --violet: #a78bfa;
+    --rose: #f43f5e;
+    --mono: 'Fira Code', 'JetBrains Mono', 'Consolas', monospace;
+    --sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background-color: var(--bg);
+    background-image:
+      linear-gradient(var(--grid) 1px, transparent 1px),
+      linear-gradient(90deg, var(--grid) 1px, transparent 1px),
+      radial-gradient(circle at 12% 15%, rgba(56, 189, 248, 0.12), transparent 42%),
+      radial-gradient(circle at 88% 82%, rgba(245, 158, 11, 0.09), transparent 45%);
+    background-size: 36px 36px, 36px 36px, 100% 100%, 100% 100%;
+    color: var(--text);
+    font-family: var(--sans);
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    line-height: 1.6;
+  }
+
+  .topbar {
+    backdrop-filter: blur(14px);
+    background: rgba(7, 10, 18, 0.88);
+    border-bottom: 1px solid var(--border);
+    padding: 0.85rem 2rem;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 1rem;
+    position: sticky;
+    top: 0;
+    z-index: 50;
+  }
+  .brand-title { font-weight: 800; font-size: 1.08rem; letter-spacing: -0.02em; }
+  .brand-sub { font-family: var(--mono); font-size: 0.72rem; color: var(--amber); }
+
+  .slide-nav {
+    display: flex;
+    gap: 0.4rem;
+    background: rgba(15, 23, 42, 0.92);
+    padding: 0.35rem;
+    border-radius: 12px;
+    border: 1px solid var(--border);
+    overflow-x: auto;
+  }
+  .slide-btn {
+    background: transparent;
+    border: 1px solid transparent;
+    color: var(--muted);
+    font-family: var(--mono);
+    font-size: 0.74rem;
+    font-weight: 600;
+    padding: 0.45rem 0.85rem;
+    border-radius: 8px;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: 0.2s;
+  }
+  .slide-btn:hover { color: var(--text); }
+  .slide-btn.active {
+    background: linear-gradient(135deg, rgba(56,189,248,0.2), rgba(167,139,250,0.18));
+    color: var(--cyan);
+    border-color: var(--glow);
+  }
+
+  .chip-btn {
+    background: var(--card);
+    border: 1px solid var(--border);
+    color: var(--text);
+    font-family: var(--mono);
+    font-size: 0.76rem;
+    padding: 0.45rem 0.85rem;
+    border-radius: 8px;
+    cursor: pointer;
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    transition: 0.2s;
+  }
+  .chip-btn:hover { border-color: var(--amber); color: var(--amber); }
+  .chip-btn.primary {
+    background: linear-gradient(135deg, var(--cyan), #0284c7);
+    color: #040811;
+    font-weight: 700;
+    border: none;
+  }
+
+  main {
+    max-width: 1360px;
+    width: 100%;
+    margin: 0 auto;
+    padding: 1.75rem 2rem 3rem;
+    flex: 1;
+  }
+  .slide { display: none; animation: fadeIn 0.25s ease; }
+  .slide.active { display: block; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+
+  .kicker { font-family: var(--mono); font-size: 0.75rem; color: var(--amber); text-transform: uppercase; letter-spacing: 0.08em; }
+  .title {
+    font-size: 1.8rem;
+    font-weight: 800;
+    letter-spacing: -0.03em;
+    margin: 0.25rem 0 1.25rem;
+    background: linear-gradient(90deg, #ffffff, #94a3b8);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 1.4rem; margin-bottom: 1.4rem; }
+  @media (max-width: 940px) { .grid-2 { grid-template-columns: 1fr; } }
+
+  .glass {
+    background: var(--panel);
+    backdrop-filter: blur(12px);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 1.4rem;
+    margin-bottom: 1.35rem;
+  }
+  .glass h3 { font-size: 1.05rem; margin-bottom: 0.75rem; color: var(--cyan); display: flex; align-items: center; gap: 0.5rem; }
+
+  .formula-box {
+    background: #04060c;
+    border: 1px solid rgba(245, 158, 11, 0.35);
+    border-left: 4px solid var(--amber);
+    border-radius: 10px;
+    padding: 0.9rem 1.1rem;
+    font-family: var(--mono);
+    font-size: 0.88rem;
+    color: #fde68a;
+    margin: 0.75rem 0;
+  }
+
+  .ide-box {
+    background: #04060c;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    overflow: hidden;
+    margin: 0.75rem 0;
+  }
+  .ide-head {
+    background: #0f172a;
+    padding: 0.45rem 0.9rem;
+    font-family: var(--mono);
+    font-size: 0.72rem;
+    color: var(--muted);
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    justify-content: space-between;
+  }
+  pre {
+    padding: 0.95rem 1.1rem;
+    font-family: var(--mono);
+    font-size: 0.8rem;
+    color: #e2e8f0;
+    overflow-x: auto;
+    line-height: 1.5;
+  }
+  .term-out {
+    background: #020408;
+    border-top: 1px dashed var(--border);
+    padding: 0.7rem 1.1rem;
+    font-family: var(--mono);
+    font-size: 0.76rem;
+    color: var(--emerald);
+  }
+
+  table { width: 100%; border-collapse: collapse; font-size: 0.84rem; margin: 0.5rem 0; }
+  th, td { padding: 0.68rem 0.8rem; text-align: left; border-bottom: 1px solid var(--border); }
+  th { font-family: var(--mono); font-size: 0.72rem; color: var(--amber); text-transform: uppercase; background: rgba(15,23,42,0.7); }
+  td code { font-family: var(--mono); color: var(--cyan); background: rgba(56,189,248,0.1); padding: 0.12rem 0.35rem; border-radius: 4px; }
+
+  /* INTERACTIVE SIMULATOR */
+  .sim-controls { display: flex; flex-wrap: wrap; gap: 1rem; align-items: center; margin-bottom: 1rem; }
+  .sim-stat {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 0.65rem 1rem;
+    font-family: var(--mono);
+    font-size: 0.82rem;
+  }
+
+  /* QUIZ ENGINE */
+  .quiz-filter { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-bottom: 1.25rem; }
+  .q-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 1.15rem 1.3rem;
+    margin-bottom: 1rem;
+  }
+  .q-meta { font-family: var(--mono); font-size: 0.72rem; color: var(--violet); margin-bottom: 0.35rem; }
+  .q-text { font-weight: 600; font-size: 0.96rem; margin-bottom: 0.8rem; }
+  .opt-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 0.55rem; }
+  @media (max-width: 720px) { .opt-grid { grid-template-columns: 1fr; } }
+  .opt-btn {
+    background: #070b14;
+    border: 1px solid var(--border);
+    color: var(--text);
+    text-align: left;
+    padding: 0.65rem 0.9rem;
+    border-radius: 8px;
+    font-size: 0.85rem;
+    cursor: pointer;
+    transition: 0.15s;
+  }
+  .opt-btn:hover:not(:disabled) { border-color: var(--cyan); }
+  .opt-btn.correct { background: rgba(16, 185, 129, 0.18); border-color: var(--emerald); color: #a7f3d0; }
+  .opt-btn.wrong { background: rgba(244, 63, 94, 0.18); border-color: var(--rose); color: #fecdd3; }
+  .q-exp {
+    margin-top: 0.75rem;
+    padding: 0.7rem 0.9rem;
+    border-radius: 8px;
+    background: rgba(15, 23, 42, 0.9);
+    border-left: 3px solid var(--cyan);
+    font-size: 0.83rem;
+    color: var(--muted);
+    display: none;
+  }
+
+  .footer-nav {
+    display: flex;
+    justify-content: space-between;
+    margin-top: 1.75rem;
+    padding-top: 1rem;
+    border-top: 1px solid var(--border);
+  }
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div>
+    <div class="brand-title">MODULE 01 // VECTORIZED COMPUTE, PROBABILITY &amp; O(1) BUFFERS</div>
+    <div class="brand-sub">PYTHON/NUMPY • GAUSSIAN STATS • BIG-O &amp; DEQUE • REST/JSON TELEMETRY</div>
+  </div>
+
+  <nav class="slide-nav">
+    <button class="slide-btn active" onclick="goSlide(0)">01 // NUMPY &amp; VECTORS</button>
+    <button class="slide-btn" onclick="goSlide(1)">02 // GAUSSIAN MATH</button>
+    <button class="slide-btn" onclick="goSlide(2)">03 // O(1) BUFFERS &amp; JSON</button>
+    <button class="slide-btn" onclick="goSlide(3)">04 // LIVE SIMULATOR</button>
+    <button class="slide-btn" onclick="goSlide(4)">05 // MULTI-SUBJECT QUIZ</button>
+  </nav>
+
+  <a class="chip-btn" href="../index.html">← Hub</a>
+</header>
+
+<main>
+  <!-- SLIDE 01: PYTHON & NUMPY VECTORIZATION -->
+  <section class="slide active" id="slide-0">
+    <div class="kicker">Pillar 01 // Python &amp; High-Speed Numerical Compute</div>
+    <h1 class="title">Why NumPy Vectorization Replaces Loops in AI &amp; Trading</h1>
+
+    <div class="grid-2">
+      <div class="glass">
+        <h3>1. Memory Layout: Python List vs. NumPy ndarray</h3>
+        <p style="font-size:0.88rem; color:var(--muted); margin-bottom:0.8rem;">
+          A standard Python <code>list</code> stores scattered pointers to boxed objects in RAM, forcing the CPU to check types on every iteration. A NumPy <code>ndarray</code> packs homogeneous 64-bit floats in a <strong>contiguous C memory block</strong>, enabling <strong>SIMD</strong> (Single Instruction, Multiple Data) CPU vector instructions—running 50× to 100× faster.
+        </p>
+        <table>
+          <thead>
+            <tr><th>Symbol / Syntax</th><th>Meaning &amp; Shape Effect</th></tr>
+          </thead>
+          <tbody>
+            <tr><td><code>arr.shape</code></td><td>Tuple of dimensions: <code>(100,)</code> is 1D; <code>(100, 4)</code> is 100 rows × 4 cols.</td></tr>
+            <tr><td><code>arr.ndim</code> / <code>arr.dtype</code></td><td>Number of axes (1, 2, 3...) and data type (<code>float64</code>, <code>int32</code>).</td></tr>
+            <tr><td><code>axis=0</code> vs <code>axis=1</code></td><td><code>axis=0</code> collapses down rows (column stats); <code>axis=1</code> across columns (row stats).</td></tr>
+            <tr><td><code>arr[:, np.newaxis]</code></td><td>Promotes 1D shape <code>(3,)</code> into 2D column vector <code>(3, 1)</code> for broadcasting.</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="glass">
+        <h3>2. Broadcasting &amp; Vectorized Pricing / Telemetry</h3>
+        <p style="font-size:0.88rem; color:var(--muted);">
+          <strong>Broadcasting</strong> lets NumPy stretch a smaller array or scalar across a larger array without copying memory. Here is how you compute percentage returns and normalize a multi-asset or multi-sensor matrix in 3 lines:
+        </p>
+        <div class="ide-box">
+          <div class="ide-head"><span>vector_pipeline.py</span><span>NumPy 2.x</span></div>
+<pre>import numpy as np
+
+# 3 time-steps (rows) x 2 assets/sensors (cols)
+prices = np.array([
+    [100.0, 200.0],
+    [102.0, 198.0],
+    [105.0, 204.0]
+])
+
+# Vectorized step-to-step percentage return
+returns = (prices[1:] - prices[:-1]) / prices[:-1]
+
+# Column-wise mean (axis=0) &amp; Z-score via broadcasting
+col_mean = returns.mean(axis=0)
+col_std  = returns.std(axis=0)
+z_scores = (returns - col_mean) / col_std
+
+print("Returns:
+", np.round(returns, 4))
+print("Z-scores:
+", np.round(z_scores, 2))</pre>
+          <div class="term-out">Returns:<br> [[ 0.02   -0.01  ]<br>  [ 0.0294  0.0303]]<br>Z-scores:<br> [[-1. -1.]<br>  [ 1.  1.]]</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="footer-nav">
+      <a class="chip-btn" href="../index.html">← Master Control Centre</a>
+      <button class="chip-btn primary" onclick="goSlide(1)">Next: Gaussian Probability &amp; Covariance →</button>
+    </div>
+  </section>
+
+  <!-- SLIDE 02: PROBABILITY & STATISTICS -->
+  <section class="slide" id="slide-1">
+    <div class="kicker">Pillar 02 // Probability &amp; Statistical Signal Theory</div>
+    <h1 class="title">Random Variables, Gaussian Noise, Variance &amp; Covariance</h1>
+
+    <div class="grid-2">
+      <div class="glass">
+        <h3>1. Core Formulas for Coursework &amp; Risk Engines</h3>
+        <p style="font-size:0.86rem; color:var(--muted);">
+          Whether modeling noisy temperature readings on an Arduino sensor or daily percentage returns of a stock, real-world measurements fluctuate around a true signal according to a <strong>Gaussian (Normal) Distribution</strong> $\mathcal{N}(\mu, \sigma^2)$:
+        </p>
+        <div class="formula-box">
+          Expected Value (Mean):  μ = (1/N) · Σ xᵢ<br>
+          Variance:               σ² = (1/N) · Σ (xᵢ - μ)²<br>
+          Standard Deviation:     σ = √(σ²)<br>
+          Standard Error (Mean):  σ_mean = σ / √k   (Law of Large Numbers)
+        </div>
+        <p style="font-size:0.85rem; color:var(--muted);">
+          <strong>Why $\sigma / \sqrt{k}$ matters:</strong> Averaging $k = 100$ noisy samples cuts random measurement noise by $\sqrt{100} = 10	imes$. In trading, a <strong>Z-score</strong> $z = (x - \mu)/\sigma$ measures how many standard deviations away an event is ($|z| &gt; 2$ occurs less than 5% of the time under normality).
+        </p>
+      </div>
+
+      <div class="glass">
+        <h3>2. Covariance Matrix &amp; Multivariate Normal</h3>
+        <p style="font-size:0.86rem; color:var(--muted);">
+          When tracking two variables together (e.g., <em>Asset A vs. Asset B</em>, or <em>Building Occupancy vs. Maintenance Tickets</em>), the <strong>Covariance Matrix $\Sigma$</strong> captures both individual variance (diagonal) and joint movement (off-diagonal):
+        </p>
+        <div class="ide-box">
+          <div class="ide-head"><span>gaussian_cov.py</span><span>Probability Lab</span></div>
+<pre>import numpy as np
+
+rng = np.random.default_rng(seed=42)
+
+# Simulate 1,000 correlated pairs: mean=[0, 0]
+cov_matrix = [[1.0, 0.8],
+              [0.8, 1.0]]
+samples = rng.multivariate_normal([0, 0], cov_matrix, size=1000)
+
+# Empirical covariance &amp; correlation
+emp_cov  = np.cov(samples, rowvar=False)
+emp_corr = np.corrcoef(samples, rowvar=False)
+
+print("Empirical Covariance:
+", np.round(emp_cov, 3))
+print("Correlation r:", round(emp_corr[0, 1], 3))</pre>
+          <div class="term-out">Empirical Covariance:<br> [[0.961 0.768]<br>  [0.768 0.974]]<br>Correlation r: 0.794</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="footer-nav">
+      <button class="chip-btn" onclick="goSlide(0)">← Previous: NumPy Vectors</button>
+      <button class="chip-btn primary" onclick="goSlide(2)">Next: O(1) Algorithms &amp; REST JSON →</button>
+    </div>
+  </section>
+
+  <!-- SLIDE 03: ALGORITHMS (BIG-O) & CLOUD/REST JSON -->
+  <section class="slide" id="slide-2">
+    <div class="kicker">Pillars 03 &amp; 04 // Data Structures, Big-O &amp; API Schemas</div>
+    <h1 class="title">O(1) Circular Buffers &amp; Cloud JSON Telemetry Contracts</h1>
+
+    <div class="grid-2">
+      <div class="glass">
+        <h3>1. Algorithms &amp; DSA: O(k) Naive List vs. O(1) Deque</h3>
+        <p style="font-size:0.86rem; color:var(--muted); margin-bottom:0.65rem;">
+          Suppose you maintain a moving average over the last $k = 10,000$ market ticks. Re-summing a Python list every tick takes <strong>$O(k)$ time</strong> (10,000 operations per tick). Using a fixed-capacity <strong>Circular Buffer</strong> (<code>collections.deque(maxlen=k)</code>) with a running sum updates in <strong>$O(1)$ constant time</strong> (2 operations per tick):
+        </p>
+        <div class="ide-box">
+          <div class="ide-head"><span>circular_filter.py</span><span>O(1) Time • O(k) Space</span></div>
+<pre>from collections import deque
+
+class FastMovingFilter:
+    def __init__(self, k: int):
+        self.k = k
+        self.buf = deque(maxlen=k)
+        self.running_sum = 0.0
+
+    def update(self, val: float) -> float:
+        if len(self.buf) == self.k:
+            self.running_sum -= self.buf[0]  # O(1) drop oldest
+        self.buf.append(val)                 # O(1) push newest
+        self.running_sum += val
+        return self.running_sum / len(self.buf)
+
+filt = FastMovingFilter(k=3)
+for tick in [10.0, 12.0, 14.0, 20.0]:
+    print(f"Tick {tick} -&gt; Moving Avg: {filt.update(tick):.2f}")</pre>
+          <div class="term-out">Tick 10.0 -&gt; Moving Avg: 10.00<br>Tick 12.0 -&gt; Moving Avg: 11.00<br>Tick 14.0 -&gt; Moving Avg: 12.00<br>Tick 20.0 -&gt; Moving Avg: 15.33</div>
+        </div>
+      </div>
+
+      <div class="glass">
+        <h3>2. Cloud &amp; APIs: HTTP Lifecycle &amp; JSON Telemetry Schema</h3>
+        <p style="font-size:0.86rem; color:var(--muted); margin-bottom:0.65rem;">
+          To send your filtered signal from a local script or sensor to a cloud server (FastAPI on AWS/Render), you wrap the data in a standardized <strong>JSON payload</strong> sent over an HTTP <code>POST</code> request:
+        </p>
+        <table>
+          <thead>
+            <tr><th>HTTP Component</th><th>Role in Cloud Microservice</th></tr>
+          </thead>
+          <tbody>
+            <tr><td><code>POST /api/v1/telemetry</code></td><td>Method + endpoint route submitting new observation data.</td></tr>
+            <tr><td><code>Content-Type: application/json</code></td><td>Header telling the server how to parse the request body.</td></tr>
+            <tr><td><code>200 OK</code> / <code>422 Unprocessable</code></td><td>Status codes: valid payload vs. failed schema validation.</td></tr>
+          </tbody>
+        </table>
+        <div class="ide-box">
+          <div class="ide-head"><span>payload_contract.json</span><span>Shared by Quant &amp; PMS APIs</span></div>
+<pre>{
+  "stream_id": "BTC-USD-TICK",
+  "timestamp_utc": "2026-12-02T00:15:00Z",
+  "raw_value": 96420.50,
+  "filtered_mean": 96385.12,
+  "z_score": 1.84,
+  "anomaly_flag": false
+}</pre>
+        </div>
+      </div>
+    </div>
+
+    <div class="footer-nav">
+      <button class="chip-btn" onclick="goSlide(1)">← Previous: Gaussian Math</button>
+      <button class="chip-btn primary" onclick="goSlide(3)">Next: Interactive Noise &amp; Buffer Lab →</button>
+    </div>
+  </section>
+
+  <!-- SLIDE 04: INTERACTIVE SIGNAL & Z-SCORE SIMULATOR -->
+  <section class="slide" id="slide-3">
+    <div class="kicker">Interactive Lab // Live Gaussian Noise + O(1) Circular Buffer</div>
+    <h1 class="title">Test How Window Size (k) Suppresses Gaussian White Noise</h1>
+
+    <div class="glass">
+      <div class="sim-controls">
+        <div>
+          <label style="font-family:var(--mono); font-size:0.74rem; color:var(--muted); display:block;">WINDOW SIZE k (DEQUE MAXLEN)</label>
+          <input type="range" id="sim-k" min="1" max="25" value="8" oninput="runSim()" />
+        </div>
+        <div>
+          <label style="font-family:var(--mono); font-size:0.74rem; color:var(--muted); display:block;">NOISE STD DEV (σ)</label>
+          <input type="range" id="sim-sigma" min="1" max="15" value="6" oninput="runSim()" />
+        </div>
+        <button class="chip-btn primary" onclick="runSim()">↻ Regenerate Stream</button>
+        <div class="sim-stat" id="sim-readout">k = 8 • Raw σ = 6.0 • Filtered σ = 2.12</div>
+      </div>
+
+      <div style="background:#04060c; border:1px solid var(--border); border-radius:12px; padding:1rem;">
+        <svg id="sim-svg" viewBox="0 0 800 260" style="width:100%; height:auto; display:block;"></svg>
+      </div>
+      <p style="font-size:0.82rem; color:var(--muted); margin-top:0.75rem;">
+        <span style="color:var(--rose); font-weight:700;">■ Red Trace:</span> Raw noisy signal ($\mu = 100, \sigma$). &nbsp;&nbsp;
+        <span style="color:var(--cyan); font-weight:700;">■ Cyan Trace:</span> $O(1)$ circular buffer moving average (notice noise drops by $pprox \sigma / \sqrt{k}$!).
+      </p>
+    </div>
+
+    <div class="footer-nav">
+      <button class="chip-btn" onclick="goSlide(2)">← Previous: O(1) &amp; JSON</button>
+      <button class="chip-btn primary" onclick="goSlide(4)">Next: Multi-Subject Quiz Bank →</button>
+    </div>
+  </section>
+
+  <!-- SLIDE 05: MULTI-SUBJECT QUIZ BANK -->
+  <section class="slide" id="slide-4">
+    <div class="kicker">Mastery Verification // Per-Subject &amp; Combined Synthesis</div>
+    <h1 class="title">Module 01 Interactive Quiz Bank (12 Questions)</h1>
+
+    <div class="glass">
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:1rem; margin-bottom:1rem;">
+        <div class="quiz-filter">
+          <button class="chip-btn primary" onclick="filterQuiz('ALL', this)">All (12)</button>
+          <button class="chip-btn" onclick="filterQuiz('NUMPY', this)">Python &amp; NumPy (3)</button>
+          <button class="chip-btn" onclick="filterQuiz('PROB', this)">Probability &amp; Stats (3)</button>
+          <button class="chip-btn" onclick="filterQuiz('DSA', this)">Algorithms &amp; Big-O (3)</button>
+          <button class="chip-btn" onclick="filterQuiz('CLOUD', this)">REST/JSON &amp; Synthesis (3)</button>
+        </div>
+        <div style="font-family:var(--mono); font-size:0.88rem; color:var(--emerald);" id="quiz-score">Score: 0 / 12</div>
+      </div>
+
+      <div id="quiz-container"></div>
+    </div>
+
+    <div class="footer-nav">
+      <button class="chip-btn" onclick="goSlide(3)">← Previous: Live Simulator</button>
+      <a class="chip-btn primary" href="../index.html">✓ Return to CE Mastery OS Hub</a>
+    </div>
+  </section>
+</main>
+
+<script>
+  function goSlide(idx) {
+    document.querySelectorAll(".slide-btn").forEach((b, i) => b.classList.toggle("active", i === idx));
+    document.querySelectorAll(".slide").forEach((s, i) => s.classList.toggle("active", i === idx));
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }
+
+  // LIVE GAUSSIAN + CIRCULAR BUFFER SIMULATOR
+  function randn() {
+    let u = 0, v = 0;
+    while (u === 0) u = Math.random();
+    while (v === 0) v = Math.random();
+    return Math.sqrt(-2.0 * Math.log(u)) * Math.cos(2.0 * Math.PI * v);
+  }
+
+  function runSim() {
+    const k = parseInt(document.getElementById("sim-k").value, 10);
+    const sigma = parseFloat(document.getElementById("sim-sigma").value);
+    const N = 80;
+    const raw = [];
+    const filt = [];
+    const buf = [];
+    let runningSum = 0;
+
+    for (let i = 0; i < N; i++) {
+      const val = 100 + randn() * sigma;
+      raw.push(val);
+      if (buf.length === k) {
+        runningSum -= buf.shift();
+      }
+      buf.push(val);
+      runningSum += val;
+      filt.push(runningSum / buf.length);
+    }
+
+    const rawStd = Math.sqrt(raw.reduce((s, x) => s + Math.pow(x - 100, 2), 0) / N);
+    const filtStd = Math.sqrt(filt.reduce((s, x) => s + Math.pow(x - 100, 2), 0) / N);
+    document.getElementById("sim-readout").textContent =
+      `k = ${k} • Raw σ = ${rawStd.toFixed(2)} • Filtered σ = ${filtStd.toFixed(2)} (Theory: ${(sigma / Math.sqrt(k)).toFixed(2)})`;
+
+    const svg = document.getElementById("sim-svg");
+    const mapX = i => 20 + (i / (N - 1)) * 760;
+    const mapY = v => 130 - (v - 100) * 4.5;
+
+    const rawPts = raw.map((v, i) => `${mapX(i).toFixed(1)},${mapY(v).toFixed(1)}`).join(" ");
+    const filtPts = filt.map((v, i) => `${mapX(i).toFixed(1)},${mapY(v).toFixed(1)}`).join(" ");
+
+    svg.innerHTML = `
+      <line x1="20" y1="130" x2="780" y2="130" stroke="#334155" stroke-dasharray="4,4" />
+      <text x="24" y="124" fill="#64748b" font-family="monospace" font-size="11">True Mean μ = 100.0</text>
+      <polyline fill="none" stroke="#f43f5e" stroke-width="1.6" opacity="0.7" points="${rawPts}" />
+      <polyline fill="none" stroke="#38bdf8" stroke-width="2.8" points="${filtPts}" />
+    `;
+  }
+
+  // MULTI-SUBJECT QUIZ BANK
+  const QUESTIONS = [
+    {
+      cat: "NUMPY",
+      q: "1. Why is a NumPy ndarray dramatically faster than a standard Python list for numerical math?",
+      opts: [
+        "It stores homogeneous types in contiguous memory and executes C/SIMD vector instructions",
+        "It automatically runs every calculation on an external cloud GPU",
+        "It uses dynamic linked lists to skip zero values",
+        "It converts all numbers into strings before multiplying"
+      ],
+      ans: 0,
+      exp: "NumPy packs uniform C types contiguously in RAM, eliminating Python per-element type checks and enabling CPU SIMD vectorization."
+    },
+    {
+      cat: "NUMPY",
+      q: "2. Given a 2D NumPy matrix M of shape (50, 4) representing 50 days and 4 stocks, what does M.mean(axis=0) return?",
+      opts: [
+        "A 1D array of shape (50,) with daily averages across the 4 stocks",
+        "A 1D array of shape (4,) with the 50-day average for each of the 4 stocks",
+        "A single scalar float representing the global average",
+        "A ValueError because axis=0 is invalid on 2D arrays"
+      ],
+      ans: 1,
+      exp: "axis=0 collapses rows (axis 0), computing one mean per column—yielding shape (4,)."
+    },
+    {
+      cat: "NUMPY",
+      q: "3. What is the shape of B after running: A = np.array([10, 20, 30]); B = A[:, np.newaxis]?",
+      opts: ["(3,)", "(1, 3)", "(3, 1)", "(3, 3)"],
+      ans: 2,
+      exp: "A starts as 1D shape (3,). Inserting np.newaxis in the second slot creates a 2D column vector with 3 rows and 1 column: (3, 1)."
+    },
+    {
+      cat: "PROB",
+      q: "4. A noisy sensor has standard deviation σ = 12°C. If you average k = 36 independent readings, what is the new standard deviation of the sample mean?",
+      opts: ["12°C", "2°C", "0.33°C", "6°C"],
+      ans: 1,
+      exp: "By the Law of Large Numbers, the standard error of the mean is σ / √k = 12 / √36 = 12 / 6 = 2°C."
+    },
+    {
+      cat: "PROB",
+      q: "5. Under a Gaussian distribution N(μ, σ²), an observation with a Z-score of z = 3.2 indicates:",
+      opts: [
+        "The value is 3.2 standard deviations above the mean (a rare tail event / potential anomaly)",
+        "The value equals 3.2% of the mean",
+        "The variance of the dataset is negative",
+        "The moving window size k must be set to 3"
+      ],
+      ans: 0,
+      exp: "Z = (x - μ) / σ measures distance from the mean in standard deviation units; |z| > 3 occurs less than 0.3% of the time in normal data."
+    },
+    {
+      cat: "PROB",
+      q: "6. In a 2×2 Covariance Matrix Σ for two assets, what do the off-diagonal entries Σ[0,1] and Σ[1,0] represent?",
+      opts: [
+        "The individual variance of each asset",
+        "The covariance measuring how the two assets move together",
+        "The HTTP response latency",
+        "The number of rows in the dataset"
+      ],
+      ans: 1,
+      exp: "Diagonal entries hold individual variances (σ₁², σ₂²), while off-diagonal entries hold Cov(X, Y)."
+    },
+    {
+      cat: "DSA",
+      q: "7. Why is collections.deque(maxlen=k) preferred over a standard Python list when implementing a sliding-window buffer?",
+      opts: [
+        "Appending to the right and dropping the oldest item on the left both run in O(1) time",
+        "Python lists cannot store floating-point numbers",
+        "deque automatically sorts all incoming numbers in O(1) time",
+        "deque uses zero bytes of RAM"
+      ],
+      ans: 0,
+      exp: "Popping index 0 from a Python list shifts all remaining elements in O(k) time, whereas a circular deque drops the oldest element in O(1) time."
+    },
+    {
+      cat: "DSA",
+      q: "8. If your algorithm maintains a running_sum alongside a deque(maxlen=k), what is the time complexity to compute the new moving average per incoming tick?",
+      opts: ["O(k²)", "O(k)", "O(log k)", "O(1)"],
+      ans: 3,
+      exp: "Subtracting the single outgoing element and adding the single incoming element takes a constant number of operations—O(1)—regardless of window size k."
+    },
+    {
+      cat: "DSA",
+      q: "9. What is the space (memory) complexity of a circular buffer holding the last k telemetry readings?",
+      opts: ["O(1)", "O(k)", "O(k²)", "O(2^k)"],
+      ans: 1,
+      exp: "The buffer stores at most k elements at any moment, so memory scales linearly with the window size: O(k)."
+    },
+    {
+      cat: "CLOUD",
+      q: "10. Which HTTP method and status code pair correctly represents submitting a valid JSON telemetry payload to a REST API?",
+      opts: [
+        "GET -> 404 Not Found",
+        "POST -> 200 OK (or 201 Created)",
+        "DELETE -> 500 Internal Server Error",
+        "PUT -> 422 Unprocessable Entity"
+      ],
+      ans: 1,
+      exp: "POST submits new payload data in the request body, and 200 OK / 201 Created indicates the server accepted and processed it."
+    },
+    {
+      cat: "CLOUD",
+      q: "11. [Synthesis] You receive 50,000 market ticks/sec in Python, compute a 500-tick rolling Z-score, and emit JSON alerts. Which architecture avoids bottlenecks?",
+      opts: [
+        "Store all ticks in a list, call sum(list[-500:]) every tick, and format JSON via string concatenation",
+        "Use an O(1) circular deque with running sum/variance stats and serialize clean dictionaries with json.dumps()",
+        "Write every tick to a text file on disk and re-read the whole file each millisecond",
+        "Use nested for-loops over Python tuples"
+      ],
+      ans: 1,
+      exp: "Combining an O(1) circular buffer for streaming updates with structured JSON serialization keeps latency constant under high tick rates."
+    },
+    {
+      cat: "CLOUD",
+      q: "12. [Synthesis] In your MEME Office Property System, you want to flag units whose monthly maintenance cost has a Z-score > 2.5 across 200 units. Which pipeline fits best?",
+      opts: [
+        "Load unit costs into a NumPy array, compute μ and σ via vectorized .mean()/.std(), compute (costs - μ)/σ, and return flagged IDs via REST JSON",
+        "Sort the unit names alphabetically and pick the last 5",
+        "Multiply all costs by 0",
+        "Use analogRead(A3) on the server"
+      ],
+      ans: 0,
+      exp: "Vectorized NumPy statistics compute Z-scores across all 200 units instantaneously, ready to serve as a clean JSON response."
+    }
+  ];
+
+  let score = 0;
+  const answered = new Set();
+
+  function renderQuiz(filter = "ALL") {
+    const container = document.getElementById("quiz-container");
+    const list = filter === "ALL" ? QUESTIONS : QUESTIONS.filter(q => q.cat === filter);
+    container.innerHTML = list.map((item, idx) => {
+      const globalIdx = QUESTIONS.indexOf(item);
+      return `
+        <div class="q-card">
+          <div class="q-meta">TOPIC // ${item.cat}</div>
+          <div class="q-text">${item.q}</div>
+          <div class="opt-grid">
+            ${item.opts.map((opt, oIdx) => `
+              <button class="opt-btn" id="q-${globalIdx}-o-${oIdx}" onclick="answerQ(${globalIdx}, ${oIdx})">${opt}</button>
+            `).join("")}
+          </div>
+          <div class="q-exp" id="exp-${globalIdx}">${item.exp}</div>
+        </div>
+      `;
+    }).join("");
+  }
+
+  function filterQuiz(cat, btn) {
+    document.querySelectorAll(".quiz-filter .chip-btn").forEach(b => b.classList.remove("primary"));
+    btn.classList.add("primary");
+    renderQuiz(cat);
+  }
+
+  function answerQ(qIdx, oIdx) {
+    if (answered.has(qIdx)) return;
+    answered.add(qIdx);
+    const q = QUESTIONS[qIdx];
+    const chosenBtn = document.getElementById(`q-${qIdx}-o-${oIdx}`);
+    const rightBtn = document.getElementById(`q-${qIdx}-o-${q.ans}`);
+
+    if (oIdx === q.ans) {
+      chosenBtn.classList.add("correct");
+      score++;
+    } else {
+      chosenBtn.classList.add("wrong");
+      rightBtn.classList.add("correct");
+    }
+    document.getElementById(`exp-${qIdx}`).style.display = "block";
+    document.getElementById("quiz-score").textContent = `Score: ${score} / ${QUESTIONS.length}`;
+  }
+
+  runSim();
+  renderQuiz("ALL");
+</script>
+</body>
+</html>
