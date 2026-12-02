@@ -516,11 +516,11 @@
       live: true
     },
     {
-      code: "M02 // NEXT IN QUEUE",
+      code: "M02 // DEEP EDITION LIVE",
       title: "Linear Algebra, Eigen-Decomposition, SVD & Supervised ML",
       desc: "Matrix rank, positive-definite covariance matrices, Principal Component Analysis (PCA), Ridge/Lasso regularization, and Scikit-Learn pipelines.",
-      link: "#",
-      live: false
+      link: "modules/module_02.html",
+      live: true
     },
     {
       code: "M03 // HARDWARE & EMBEDDED",
@@ -666,7 +666,7 @@
 
   function updateKPIs() {
     const totalMods = CORE_MODULES.length + (hubState.customModules || []).length;
-    const readyMods = 1 + (hubState.customModules || []).filter(m => m.live).length;
+    const readyMods = CORE_MODULES.filter(m => m.live).length + (hubState.customModules || []).filter(m => m.live).length;
     document.getElementById("kpi-mod-count").textContent = `${readyMods} / ${totalMods} Ready`;
     document.getElementById("kpi-notes-count").textContent = `${(hubState.notes || []).length} Saved`;
     const done = Object.values(hubState.checks || {}).filter(Boolean).length;
