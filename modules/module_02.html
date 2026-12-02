@@ -1,0 +1,1142 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Module 02 [Deep Edition] // Python Runtime, venv, OOP, Linear Algebra & Supervised ML</title>
+<style>
+  :root {
+    --bg: #060911;
+    --grid: rgba(56, 189, 248, 0.035);
+    --panel: rgba(13, 20, 36, 0.92);
+    --card: rgba(24, 35, 56, 0.72);
+    --border: rgba(148, 163, 184, 0.16);
+    --glow: rgba(56, 189, 248, 0.45);
+    --text: #f1f5f9;
+    --muted: #94a3b8;
+    --cyan: #38bdf8;
+    --amber: #f59e0b;
+    --emerald: #10b981;
+    --violet: #a78bfa;
+    --rose: #f43f5e;
+    --mono: 'Fira Code', 'JetBrains Mono', 'Consolas', monospace;
+    --sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background-color: var(--bg);
+    background-image:
+      linear-gradient(var(--grid) 1px, transparent 1px),
+      linear-gradient(90deg, var(--grid) 1px, transparent 1px),
+      radial-gradient(circle at 12% 14%, rgba(167, 139, 250, 0.11), transparent 42%),
+      radial-gradient(circle at 88% 84%, rgba(56, 189, 248, 0.10), transparent 45%);
+    background-size: 32px 32px, 32px 32px, 100% 100%, 100% 100%;
+    color: var(--text);
+    font-family: var(--sans);
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    line-height: 1.65;
+  }
+
+  .topbar {
+    backdrop-filter: blur(16px);
+    background: rgba(6, 9, 17, 0.92);
+    border-bottom: 1px solid var(--border);
+    padding: 0.8rem 1.75rem;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 0.85rem;
+    position: sticky;
+    top: 0;
+    z-index: 50;
+  }
+  .brand-title { font-weight: 800; font-size: 1.02rem; letter-spacing: -0.02em; }
+  .brand-sub { font-family: var(--mono); font-size: 0.7rem; color: var(--amber); }
+
+  .slide-nav {
+    display: flex;
+    gap: 0.35rem;
+    background: rgba(15, 23, 42, 0.95);
+    padding: 0.3rem;
+    border-radius: 10px;
+    border: 1px solid var(--border);
+    overflow-x: auto;
+  }
+  .slide-btn {
+    background: transparent;
+    border: 1px solid transparent;
+    color: var(--muted);
+    font-family: var(--mono);
+    font-size: 0.72rem;
+    font-weight: 600;
+    padding: 0.42rem 0.78rem;
+    border-radius: 7px;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: 0.18s;
+  }
+  .slide-btn:hover { color: var(--text); }
+  .slide-btn.active {
+    background: linear-gradient(135deg, rgba(56,189,248,0.22), rgba(167,139,250,0.2));
+    color: var(--cyan);
+    border-color: var(--glow);
+  }
+
+  .actions-bar { display: flex; gap: 0.5rem; align-items: center; }
+  .chip-btn {
+    background: var(--card);
+    border: 1px solid var(--border);
+    color: var(--text);
+    font-family: var(--mono);
+    font-size: 0.74rem;
+    padding: 0.44rem 0.82rem;
+    border-radius: 8px;
+    cursor: pointer;
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.38rem;
+    transition: 0.18s;
+  }
+  .chip-btn:hover { border-color: var(--amber); color: var(--amber); }
+  .chip-btn.primary {
+    background: linear-gradient(135deg, var(--cyan), #0284c7);
+    color: #040811;
+    font-weight: 700;
+    border: none;
+  }
+  .chip-btn.studio {
+    background: linear-gradient(135deg, rgba(245,158,11,0.22), rgba(16,185,129,0.2));
+    border-color: rgba(245,158,11,0.5);
+    color: #fde68a;
+    font-weight: 700;
+  }
+
+  main {
+    max-width: 1420px;
+    width: 100%;
+    margin: 0 auto;
+    padding: 1.65rem 1.75rem 3.5rem;
+    flex: 1;
+  }
+  .slide { display: none; animation: fadeIn 0.22s ease; }
+  .slide.active { display: block; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: translateY(0); } }
+
+  .kicker { font-family: var(--mono); font-size: 0.74rem; color: var(--amber); text-transform: uppercase; letter-spacing: 0.08em; }
+  .title {
+    font-size: 1.75rem;
+    font-weight: 800;
+    letter-spacing: -0.03em;
+    margin: 0.2rem 0 1.2rem;
+    background: linear-gradient(90deg, #ffffff, #94a3b8);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 1.35rem; margin-bottom: 1.35rem; }
+  .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.15rem; margin-bottom: 1.35rem; }
+  @media (max-width: 1024px) { .grid-2, .grid-3 { grid-template-columns: 1fr; } }
+
+  .glass {
+    background: var(--panel);
+    backdrop-filter: blur(12px);
+    border: 1px solid var(--border);
+    border-radius: 15px;
+    padding: 1.35rem;
+    margin-bottom: 1.3rem;
+  }
+  .glass h3 { font-size: 1.04rem; margin-bottom: 0.7rem; color: var(--cyan); display: flex; align-items: center; gap: 0.5rem; }
+  .glass h4 { font-size: 0.9rem; margin: 0.85rem 0 0.4rem; color: var(--amber); font-family: var(--mono); }
+
+  .proof-box {
+    background: #04060c;
+    border: 1px solid rgba(245, 158, 11, 0.35);
+    border-left: 4px solid var(--amber);
+    border-radius: 10px;
+    padding: 0.95rem 1.15rem;
+    font-family: var(--mono);
+    font-size: 0.81rem;
+    color: #fde68a;
+    margin: 0.75rem 0;
+    line-height: 1.65;
+  }
+  .info-box {
+    background: rgba(56, 189, 248, 0.07);
+    border: 1px solid rgba(56, 189, 248, 0.3);
+    border-left: 4px solid var(--cyan);
+    border-radius: 10px;
+    padding: 0.85rem 1.05rem;
+    font-size: 0.84rem;
+    color: #e0f2fe;
+    margin: 0.75rem 0;
+  }
+
+  .ide-box {
+    background: #03050a;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    overflow: hidden;
+    margin: 0.75rem 0;
+  }
+  .ide-head {
+    background: #0f172a;
+    padding: 0.42rem 0.9rem;
+    font-family: var(--mono);
+    font-size: 0.71rem;
+    color: var(--muted);
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    justify-content: space-between;
+  }
+  pre {
+    padding: 0.9rem 1.05rem;
+    font-family: var(--mono);
+    font-size: 0.78rem;
+    color: #e2e8f0;
+    overflow-x: auto;
+    line-height: 1.52;
+  }
+  .term-out {
+    background: #020408;
+    border-top: 1px dashed var(--border);
+    padding: 0.68rem 1.05rem;
+    font-family: var(--mono);
+    font-size: 0.75rem;
+    color: var(--emerald);
+  }
+
+  table { width: 100%; border-collapse: collapse; font-size: 0.82rem; margin: 0.5rem 0; }
+  th, td { padding: 0.62rem 0.75rem; text-align: left; border-bottom: 1px solid var(--border); vertical-align: top; }
+  th { font-family: var(--mono); font-size: 0.71rem; color: var(--amber); text-transform: uppercase; background: rgba(15,23,42,0.75); }
+  td code { font-family: var(--mono); color: var(--cyan); background: rgba(56,189,248,0.1); padding: 0.1rem 0.32rem; border-radius: 4px; }
+
+  .tool-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 1rem 1.15rem;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 0.65rem;
+  }
+
+  .quiz-filter { display: flex; flex-wrap: wrap; gap: 0.45rem; margin-bottom: 1.15rem; }
+  .q-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 1.1rem 1.25rem;
+    margin-bottom: 0.95rem;
+  }
+  .q-meta { font-family: var(--mono); font-size: 0.71rem; color: var(--violet); margin-bottom: 0.3rem; display: flex; justify-content: space-between; }
+  .q-text { font-weight: 600; font-size: 0.94rem; margin-bottom: 0.75rem; white-space: pre-line; }
+  .opt-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 0.5rem; }
+  @media (max-width: 760px) { .opt-grid { grid-template-columns: 1fr; } }
+  .opt-btn {
+    background: #060a13;
+    border: 1px solid var(--border);
+    color: var(--text);
+    text-align: left;
+    padding: 0.62rem 0.85rem;
+    border-radius: 8px;
+    font-size: 0.83rem;
+    cursor: pointer;
+    transition: 0.15s;
+  }
+  .opt-btn:hover:not(:disabled) { border-color: var(--cyan); }
+  .opt-btn.correct { background: rgba(16, 185, 129, 0.18); border-color: var(--emerald); color: #a7f3d0; }
+  .opt-btn.wrong { background: rgba(244, 63, 94, 0.18); border-color: var(--rose); color: #fecdd3; }
+  .q-exp {
+    margin-top: 0.7rem;
+    padding: 0.68rem 0.88rem;
+    border-radius: 8px;
+    background: rgba(15, 23, 42, 0.92);
+    border-left: 3px solid var(--cyan);
+    font-size: 0.82rem;
+    color: var(--muted);
+    display: none;
+  }
+
+  .drawer-backdrop {
+    position: fixed; inset: 0; background: rgba(0,0,0,0.68); backdrop-filter: blur(4px);
+    display: none; z-index: 90;
+  }
+  .drawer-backdrop.open { display: block; }
+  .studio-drawer {
+    position: fixed; top: 0; right: -560px; width: 100%; max-width: 540px; height: 100vh;
+    background: #090e1a; border-left: 1px solid var(--border); z-index: 100;
+    padding: 1.5rem; overflow-y: auto; transition: right 0.25s ease;
+    display: flex; flex-direction: column; gap: 1rem;
+  }
+  .studio-drawer.open { right: 0; }
+  input[type="text"], textarea, select {
+    background: #050811; border: 1px solid var(--border); color: var(--text);
+    border-radius: 8px; padding: 0.55rem 0.75rem; font-family: var(--mono); font-size: 0.8rem; width: 100%;
+  }
+  .custom-note-card {
+    background: rgba(167, 139, 250, 0.08);
+    border: 1px solid rgba(167, 139, 250, 0.35);
+    border-left: 4px solid var(--violet);
+    border-radius: 12px;
+    padding: 1.15rem 1.3rem;
+    margin-bottom: 1.15rem;
+  }
+  .footer-nav {
+    display: flex;
+    justify-content: space-between;
+    margin-top: 1.75rem;
+    padding-top: 1rem;
+    border-top: 1px solid var(--border);
+  }
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div>
+    <div class="brand-title">MODULE 02 [DEEP EDITION] // PYTHON RUNTIME, VENV, OOP, LINEAR ALGEBRA &amp; ML</div>
+    <div class="brand-sub">VENV &amp; PIP INTERNALS • MATLAB VS PYTHON • FULL OOP • EIGEN/SVD &amp; OLS/RIDGE</div>
+  </div>
+
+  <nav class="slide-nav">
+    <button class="slide-btn active" onclick="goSlide(0)">01 // VENV, PIP &amp; MATLAB</button>
+    <button class="slide-btn" onclick="goSlide(1)">02 // PYTHON CORE &amp; OOP</button>
+    <button class="slide-btn" onclick="goSlide(2)">03 // LINEAR ALG &amp; ML</button>
+    <button class="slide-btn" onclick="goSlide(3)">04 // 5 TOOLS + LABS</button>
+    <button class="slide-btn" onclick="goSlide(4)">05 // ASSIGNMENT &amp; QUIZ</button>
+  </nav>
+
+  <div class="actions-bar">
+    <button class="chip-btn studio" onclick="toggleStudio(true)">+ Knowledge Studio</button>
+    <a class="chip-btn" href="../index.html">&larr; Hub</a>
+  </div>
+</header>
+
+<main>
+  <!-- SLIDE 01: VENV, PIP, PYTHON RUNTIME & MATLAB VS PYTHON -->
+  <section class="slide active" id="slide-0">
+    <div class="kicker">Foundations // What Is Happening Under the Hood When You Run Python?</div>
+    <h1 class="title">The Complete "What / Why / Where / How / Why Not" of Python, venv, pip &amp; MATLAB</h1>
+
+    <div class="grid-2">
+      <div class="glass">
+        <h3>1. What Is a <code>venv</code>, Where Does It Live, and Why Do We Need It?</h3>
+        <p style="font-size:0.85rem; color:var(--muted); margin-bottom:0.65rem;">
+          <strong>What it is:</strong> A Python Virtual Environment (<code>venv</code>) is NOT a second copy of Python installed from python.org. It is a lightweight directory containing:
+        </p>
+        <div class="proof-box">
+          my_env/<br>
+          ├── pyvenv.cfg          # Text file pointing to your ONE global Python binary<br>
+          ├── Scripts/            # (Windows) python.exe, pip.exe, Activate.ps1<br>
+          │   └── bin/            # (Linux/macOS) python, pip, activate symlinks<br>
+          └── Lib/site-packages/  # Isolated folder where pip unpacks libraries!
+        </div>
+        <p style="font-size:0.85rem; color:var(--muted); margin-bottom:0.65rem;">
+          <strong>Why NOT install everything globally?</strong> Project A might require <code>numpy==1.24</code> while Project B requires <code>numpy==2.1</code>. Installing globally causes version collisions ("Dependency Hell") and can break OS-level Python tools.
+        </p>
+        <p style="font-size:0.85rem; color:var(--muted);">
+          <strong>What <code>pip install numpy</code> actually does:</strong> Connects to <code>pypi.org</code>, resolves compatible versions, downloads a pre-compiled binary wheel (<code>.whl</code>), and extracts its C-shared libraries (<code>.pyd</code> / <code>.so</code>) + <code>.py</code> files into your active environment's <code>site-packages/</code> folder.
+        </p>
+      </div>
+
+      <div class="glass">
+        <h3>2. How to Reconnect to an Existing <code>venv</code> Across Different Projects</h3>
+        <p style="font-size:0.85rem; color:var(--muted); margin-bottom:0.65rem;">
+          You NEVER need to reinstall Python or re-download libraries when starting a new project folder! Keep one master environment (e.g., <code>D:\envs\ce_mastery</code>) or point any project to your existing <code>venv</code>:
+        </p>
+        <div class="ide-box">
+          <div class="ide-head"><span>PowerShell Terminal // Reconnecting Without Reinstalling</span></div>
+<pre># 1. Jump into ANY new project folder
+cd "D:\A NEW UNI STUDENT\New_ML_Project"
+
+# 2. Activate your EXISTING venv from its path (no reinstall needed!)
+&amp; "D:\A NEW UNI STUDENT\CE_Mastery-OS\.venv\Scripts\Activate.ps1"
+
+# 3. Verify which python &amp; site-packages are active
+python -c "import sys, numpy; print(sys.executable); print(numpy.__file__)"
+
+# 4. Export / clone exact library versions into a new env if ever needed
+pip freeze &gt; requirements.txt</pre>
+          <div class="term-out">(.venv) PS D:\A NEW UNI STUDENT\New_ML_Project&gt;<br>D:\A NEW UNI STUDENT\CE_Mastery-OS\.venv\Scripts\python.exe<br>D:\A NEW UNI STUDENT\CE_Mastery-OS\.venv\Lib\site-packages\numpy\__init__.py</div>
+        </div>
+        <div class="info-box">
+          <strong>VS Code Shortcut:</strong> Press <code>Ctrl + Shift + P</code> &rarr; <strong>Python: Select Interpreter</strong> &rarr; click <strong>Enter interpreter path...</strong> &rarr; browse to your existing <code>python.exe</code> inside <code>Scripts/</code>. Every terminal you open in that workspace will auto-activate it!
+        </div>
+      </div>
+    </div>
+
+    <div class="glass">
+      <h3>3. What Is MATLAB, Why Do Universities Use It, and Why Does Python Replace It in AI/Cloud?</h3>
+      <table>
+        <thead>
+          <tr><th>Dimension</th><th>MATLAB (Matrix Laboratory)</th><th>Python + NumPy / Matplotlib / PyTorch</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><strong>Origin &amp; Licensing</strong></td><td>Proprietary commercial software by MathWorks ($2,000+ commercial license). Built specifically for control systems, Simulink &amp; DSP.</td><td>100% Free &amp; Open-Source (PSF License). Runs everywhere from a $4 ESP32/Raspberry Pi to 10,000-GPU cloud clusters.</td></tr>
+          <tr><td><strong>Array Indexing</strong></td><td><strong>1-based indexing:</strong> <code>A(1,1)</code> is the first element. Matrices are the default primitive type.</td><td><strong>0-based indexing:</strong> <code>A[0,0]</code> is the first element (matches C/C++, Java, memory offset arithmetic).</td></tr>
+          <tr><td><strong>Plotting Paradigms</strong></td><td>Stateful global figure cursor: <code>subplot(2,1,1); plot(x,y);</code></td><td>Supports both MATLAB-style (<code>plt.subplot</code>) AND explicit Object-Oriented handles (<code>fig, ax = plt.subplots()</code>).</td></tr>
+          <tr><td><strong>Production Deployment</strong></td><td>Hard to embed inside web APIs, Docker containers, or microservices without heavy runtime compilers.</td><td>Native REST/FastAPI web servers, Docker containers, SQL/NoSQL drivers, and direct C++/CUDA kernel bindings.</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div id="custom-zone-0"></div>
+
+    <div class="footer-nav">
+      <a class="chip-btn" href="../index.html">&larr; Master Control Centre</a>
+      <button class="chip-btn primary" onclick="goSlide(1)">Next: Python Syntax, Memory Model &amp; Full OOP &rarr;</button>
+    </div>
+  </section>
+
+  <!-- SLIDE 02: PYTHON LANGUAGE CORE & FULL OOP -->
+  <section class="slide" id="slide-1">
+    <div class="kicker">Pillar 02 // Reference: Fluent Python (Ramalho) &amp; CPython Internals</div>
+    <h1 class="title">Python Syntax Internals, Memory References &amp; Object-Oriented Design</h1>
+
+    <div class="grid-2">
+      <div class="glass">
+        <h3>1. Core Syntax, Mutability &amp; Memory Semantics (The Whys)</h3>
+        <table>
+          <thead>
+            <tr><th>Construct / Syntax</th><th>What It Does &amp; Internal Mechanism</th><th>Why Use / Why Not</th></tr>
+          </thead>
+          <tbody>
+            <tr><td><code>a is b</code> vs <code>a == b</code></td><td><code>is</code> compares memory addresses (<code>id(a) == id(b)</code>); <code>==</code> invokes <code>a.__eq__(b)</code> value equality.</td><td>Use <code>is None</code> for singletons; never use <code>is</code> to compare integers/strings!</td></tr>
+            <tr><td><code>[x*x for x in seq]</code></td><td>List comprehension: allocates full list in RAM in one C-loop pass.</td><td>Faster than <code>.append()</code> loops, but consumes $O(n)$ RAM.</td></tr>
+            <tr><td><code>(x*x for x in seq)</code></td><td><strong>Generator expression:</strong> compiles to a state-machine object yielding 1 item at a time.</td><td><strong>$O(1)$ memory!</strong> Essential for streaming 100 GB log files or infinite sensor feeds.</td></tr>
+            <tr><td><code>with open(...) as f:</code></td><td>Context manager protocol: guarantees <code>__exit__()</code> closes file/socket even if an exception crashes the block.</td><td>Prevents file-descriptor leaks and corrupted writes.</td></tr>
+            <tr><td><code>*args, **kwargs</code></td><td>Packs positional arguments into a <code>tuple</code> and keyword arguments into a <code>dict</code>.</td><td>Enables flexible wrapper APIs, decorators, and subclass forwarding via <code>super().__init__(**kwargs)</code>.</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="glass">
+        <h3>2. Full Object-Oriented Programming (OOP) — Building a Matrix &amp; ML Base</h3>
+        <p style="font-size:0.84rem; color:var(--muted);">
+          In Python, <strong>everything is an object</strong> (even functions and classes). Mastering OOP means understanding <strong>Encapsulation</strong> (protecting internal state), <strong>Inheritance</strong> (code reuse), <strong>Polymorphism</strong> (unified <code>.fit() / .predict()</code> interfaces like Scikit-Learn), and <strong>Dunder Methods</strong> (hooking into Python's operators like <code>@</code> and <code>len()</code>):
+        </p>
+        <div class="ide-box">
+          <div class="ide-head"><span>oop_ml_engine.py</span><span>Inheritance • Polymorphism • Dunder Protocol</span></div>
+<pre>import numpy as np
+from abc import ABC, abstractmethod
+
+class BaseEstimator(ABC):
+    # Abstract Base Class enforcing Scikit-Learn style polymorphism
+    def __init__(self, learning_rate: float = 0.01):
+        self._lr = learning_rate
+        self.weights = None
+
+    @abstractmethod
+    def fit(self, X: np.ndarray, y: np.ndarray):
+        pass
+
+    @abstractmethod
+    def predict(self, X: np.ndarray) -&gt; np.ndarray:
+        pass
+
+class RidgeRegressor(BaseEstimator):
+    # Inherits BaseEstimator; adds L2 regularization penalty alpha
+    def __init__(self, alpha: float = 1.0):
+        super().__init__()
+        self.alpha = alpha
+
+    def fit(self, X: np.ndarray, y: np.ndarray):
+        # Closed-form Normal Equation: w = (X^T X + alpha*I)^(-1) X^T y
+        n_features = X.shape[1]
+        I = np.eye(n_features)
+        self.weights = np.linalg.solve(X.T @ X + self.alpha * I, X.T @ y)
+        return self
+
+    def predict(self, X: np.ndarray) -&gt; np.ndarray:
+        if self.weights is None:
+            raise RuntimeError("Call .fit() before .predict()!")
+        return X @ self.weights          # '@' invokes __matmul__!
+
+    def __repr__(self) -&gt; str:
+        return f"RidgeRegressor(alpha={self.alpha}, weights={np.round(self.weights, 3)})"
+
+X = np.array([[1.0, 2.0], [1.0, 4.0], [1.0, 6.0]])
+y = np.array([5.0, 9.0, 13.0])
+model = RidgeRegressor(alpha=0.001).fit(X, y)
+print(model)
+print("Prediction for [1, 8]:", model.predict(np.array([[1.0, 8.0]])))</pre>
+          <div class="term-out">RidgeRegressor(alpha=0.001, weights=[1.002 1.999])<br>Prediction for [1, 8]: [16.996]</div>
+        </div>
+      </div>
+    </div>
+
+    <div id="custom-zone-1"></div>
+
+    <div class="footer-nav">
+      <button class="chip-btn" onclick="goSlide(0)">&larr; Previous: venv, pip &amp; MATLAB</button>
+      <button class="chip-btn primary" onclick="goSlide(2)">Next: Linear Algebra, SVD &amp; Supervised ML &rarr;</button>
+    </div>
+  </section>
+
+  <!-- SLIDE 03: LINEAR ALGEBRA & SUPERVISED ML -->
+  <section class="slide" id="slide-2">
+    <div class="kicker">Pillar 03 // Reference: Gilbert Strang (Linear Algebra) &amp; Hastie et al. (ESL)</div>
+    <h1 class="title">Eigenvalues, SVD/PCA, Normal Equation &amp; Bias-Variance Regularization</h1>
+
+    <div class="grid-2">
+      <div class="glass">
+        <h3>1. Matrix Decompositions: Eigenvalues &amp; Singular Value Decomposition (SVD)</h3>
+        <p style="font-size:0.85rem; color:var(--muted);">
+          Every neural network layer, 3D graphics rotation, and dimensionality reduction algorithm is built on matrix transformations:
+        </p>
+        <div class="proof-box">
+          <strong>1. Eigendecomposition (Square Symmetric Covariance Matrices &Sigma;):</strong><br>
+          &Sigma; v = &lambda; v   &rArr;   &Sigma; = Q &Lambda; Q&#7488;<br>
+          • Eigenvector v: Direction that only stretches (never rotates) under &Sigma;.<br>
+          • Eigenvalue &lambda;: Variance captured along direction v (PCA keeps top-k &lambda;!).<br><br>
+          <strong>2. Singular Value Decomposition (ANY Rectangular m &times; n Matrix A):</strong><br>
+          A = U &Sigma; V&#7488;   (U: m&times;m orthogonal, &Sigma;: singular values &sigma;&#7522;, V&#7488;: n&times;n orthogonal)<br>
+          • Why SVD beats explicit matrix inversion: Even when columns are collinear<br>
+            (rank-deficient), SVD computes the stable Moore-Penrose pseudoinverse A&#8314;!
+        </div>
+        <div class="info-box">
+          <strong>Why <code>np.linalg.solve(A, b)</code> Beats <code>np.linalg.inv(A) @ b</code>:</strong> Computing an explicit inverse takes ~2.5&times; more floating-point operations (FLOPs) and amplifies rounding errors on ill-conditioned matrices. Always use <code>solve()</code> (LU/Cholesky factorization) or <code>lstsq()</code> (SVD).
+        </div>
+      </div>
+
+      <div class="glass">
+        <h3>2. Supervised ML: OLS Normal Equation vs. Ridge ($L_2$) &amp; Lasso ($L_1$)</h3>
+        <p style="font-size:0.85rem; color:var(--muted);">
+          Given design matrix $X \in \mathbb{R}^{N \times d}$ and targets $\mathbf{y} \in \mathbb{R}^N$, we minimize regularized squared loss:
+        </p>
+        <div class="proof-box">
+          L(w) = ||Xw - y||&#8322;&sup2; + &alpha; ||w||&#8322;&sup2;<br>
+          Take gradient &nabla;_w L(w) = 2X&#7488;(Xw - y) + 2&alpha;w = 0:<br>
+          &rArr; (X&#7488;X + &alpha;I) w* = X&#7488;y<br><br>
+          • Why add &alpha;I? When features are correlated, X&#7488;X has near-zero eigenvalues<br>
+            (det &approx; 0), causing OLS weights w to explode! Adding &alpha;I shifts every<br>
+            eigenvalue to (&lambda;&#7522; + &alpha;) &gt; 0, guaranteeing invertibility and shrinking variance.
+        </div>
+        <div class="ide-box">
+          <div class="ide-head"><span>pca_svd_pipeline.py</span><span>Dimensionality Reduction From Scratch</span></div>
+<pre>import numpy as np
+
+rng = np.random.default_rng(7)
+# 200 samples x 3 correlated features
+base = rng.normal(0, 1, size=(200, 1))
+X = np.hstack([base, base * 2.0 + rng.normal(0, 0.1, (200, 1)), rng.normal(0, 0.5, (200, 1))])
+
+# 1. Center features (zero mean)
+X_centered = X - X.mean(axis=0)
+
+# 2. SVD decomposition (no explicit covariance matrix needed!)
+U, S, Vt = np.linalg.svd(X_centered, full_matrices=False)
+explained_var_ratio = (S ** 2) / np.sum(S ** 2)
+
+# 3. Project onto top-1 Principal Component
+X_1d = X_centered @ Vt[:1].T
+print("Explained Variance Ratio:", np.round(explained_var_ratio, 4))
+print("Reduced Shape:", X_1d.shape)</pre>
+          <div class="term-out">Explained Variance Ratio: [0.9512 0.0484 0.0004]<br>Reduced Shape: (200, 1)</div>
+        </div>
+      </div>
+    </div>
+
+    <div id="custom-zone-2"></div>
+
+    <div class="footer-nav">
+      <button class="chip-btn" onclick="goSlide(1)">&larr; Previous: Python Core &amp; OOP</button>
+      <button class="chip-btn primary" onclick="goSlide(3)">Next: 5 Visual/Execution Tools + Interactive Lab &rarr;</button>
+    </div>
+  </section>
+
+  <!-- SLIDE 04: 5 SPECIALIZED TOOLS + INTERACTIVE REGRESSION LAB -->
+  <section class="slide" id="slide-3">
+    <div class="kicker">Interactive Execution &amp; Visualization Ecosystem</div>
+    <h1 class="title">5 Essential Tools to Trace Memory, Assembly, Linear Algebra &amp; ML Live</h1>
+
+    <div class="grid-3">
+      <div class="tool-card">
+        <div>
+          <div class="kicker">01 // MEMORY &amp; REFERENCE TRACER</div>
+          <h3 style="color:#fff; font-size:1rem; margin:0.3rem 0;">Python Tutor (pythontutor.com)</h3>
+          <p style="font-size:0.82rem; color:var(--muted);">
+            Paste any Python OOP, list-aliasing, or recursion snippet and step forward/backward line-by-line while watching stack frames and heap object pointers draw live arrows.
+          </p>
+        </div>
+        <a class="chip-btn" href="https://pythontutor.com/python-compiler.html" target="_blank">Open Python Tutor &#8599;</a>
+      </div>
+
+      <div class="tool-card">
+        <div>
+          <div class="kicker">02 // C/C++ TO ASSEMBLY INSPECTOR</div>
+          <h3 style="color:#fff; font-size:1rem; margin:0.3rem 0;">Compiler Explorer (godbolt.org)</h3>
+          <p style="font-size:0.82rem; color:var(--muted);">
+            See the exact x86-64/ARM assembly and SIMD vector instructions generated when <code>-O3</code> optimization compiles loops vs. matrix kernels.
+          </p>
+        </div>
+        <a class="chip-btn" href="https://godbolt.org" target="_blank">Open Compiler Explorer &#8599;</a>
+      </div>
+
+      <div class="tool-card">
+        <div>
+          <div class="kicker">03 // 3D MATRIX &amp; EIGEN VISUALIZER</div>
+          <h3 style="color:#fff; font-size:1rem; margin:0.3rem 0;">Immersive Linear Algebra</h3>
+          <p style="font-size:0.82rem; color:var(--muted);">
+            Interactive 3D geometric transformations for dot products, cross products, determinants, eigenvalues, and Gaussian elimination.
+          </p>
+        </div>
+        <a class="chip-btn" href="https://immersivemath.com/ila/index.html" target="_blank">Open Immersive Math &#8599;</a>
+      </div>
+
+      <div class="tool-card">
+        <div>
+          <div class="kicker">04 // NEURAL &amp; REGULARIZATION SANDBOX</div>
+          <h3 style="color:#fff; font-size:1rem; margin:0.3rem 0;">TensorFlow Playground</h3>
+          <p style="font-size:0.82rem; color:var(--muted);">
+            Toggle $L_1$ vs. $L_2$ regularization (&alpha;), learning rates, and noisy datasets in real time to observe overfitting vs. smooth decision boundaries.
+          </p>
+        </div>
+        <a class="chip-btn" href="https://playground.tensorflow.org" target="_blank">Open TF Playground &#8599;</a>
+      </div>
+
+      <div class="tool-card">
+        <div>
+          <div class="kicker">05 // CLOUD GPU &amp; NOTEBOOK RUNTIME</div>
+          <h3 style="color:#fff; font-size:1rem; margin:0.3rem 0;">Google Colab Pro</h3>
+          <p style="font-size:0.82rem; color:var(--muted);">
+            Run heavy NumPy/SVD benchmarks, Scikit-Learn pipelines, and PyTorch models on cloud GPUs/TPUs with zero local hardware strain.
+          </p>
+        </div>
+        <a class="chip-btn" href="https://colab.research.google.com" target="_blank">Open Google Colab &#8599;</a>
+      </div>
+
+      <div class="tool-card" style="border-color:rgba(245,158,11,0.45);">
+        <div>
+          <div class="kicker">LOCAL AGENT WORKFLOW</div>
+          <h3 style="color:#fde68a; font-size:1rem; margin:0.3rem 0;">Antigravity + Gemini Live</h3>
+          <p style="font-size:0.82rem; color:var(--muted);">
+            Reference <code>@modules/module_02.html</code> in Antigravity or use Gemini Desktop (<code>Alt+Space</code>) / Live Screen Share to explain live code without screenshots.
+          </p>
+        </div>
+        <button class="chip-btn studio" onclick="toggleStudio(true)">+ Save Custom Tool / Note</button>
+      </div>
+    </div>
+
+    <div class="glass">
+      <h3>Interactive Lab // OLS vs. Ridge ($L_2$) Regularization Under Outliers &amp; Collinearity</h3>
+      <div style="display:flex; flex-wrap:wrap; gap:1rem; align-items:center; margin-bottom:0.9rem;">
+        <div>
+          <label style="font-family:var(--mono); font-size:0.72rem; color:var(--muted); display:block;">RIDGE PENALTY &alpha; (L2 SHRINKAGE)</label>
+          <input type="range" id="ridge-alpha" min="0" max="50" step="1" value="5" oninput="runRidgeSim()" />
+        </div>
+        <button class="chip-btn primary" onclick="runRidgeSim(true)">Toggle Extreme Outlier Point</button>
+        <div style="font-family:var(--mono); font-size:0.8rem; background:var(--card); padding:0.55rem 0.9rem; border-radius:8px; border:1px solid var(--border);" id="ridge-readout"></div>
+      </div>
+      <div style="background:#03050a; border:1px solid var(--border); border-radius:12px; padding:0.9rem;">
+        <svg id="ridge-svg" viewBox="0 0 820 250" style="width:100%; height:auto; display:block;"></svg>
+      </div>
+      <p style="font-size:0.81rem; color:var(--muted); margin-top:0.65rem;">
+        <span style="color:var(--rose); font-weight:700;">&#9632; Red Dashed:</span> Unregularized OLS (&alpha; = 0 — pulled violently by outliers) &nbsp;|&nbsp;
+        <span style="color:var(--cyan); font-weight:700;">&#9632; Cyan Solid:</span> Ridge Regression (&alpha; &gt; 0 — shrinks slope variance for better generalization).
+      </p>
+    </div>
+
+    <div id="custom-zone-3"></div>
+
+    <div class="footer-nav">
+      <button class="chip-btn" onclick="goSlide(2)">&larr; Previous: Linear Algebra &amp; ML</button>
+      <button class="chip-btn primary" onclick="goSlide(4)">Next: Terminal Lab Assignment &amp; Quiz Bank &rarr;</button>
+    </div>
+  </section>
+
+  <!-- SLIDE 05: HANDS-ON TERMINAL ASSIGNMENT & 16-QUESTION QUIZ BANK -->
+  <section class="slide" id="slide-4">
+    <div class="kicker">Milestone Verification // Terminal Lab + Deep Mastery Quiz</div>
+    <h1 class="title">Module 02 Terminal Lab Assignment &amp; Mastery Quiz Bank</h1>
+
+    <div class="glass">
+      <h3>Milestone Lab Assignment: Build &amp; Benchmark an OOP SVD/Ridge Pipeline in Your Existing <code>venv</code></h3>
+      <p style="font-size:0.85rem; color:var(--muted); margin-bottom:0.65rem;">
+        Run this complete experiment inside <code>D:\A NEW UNI STUDENT\CE_Mastery-OS</code> using your existing virtual environment (no Python reinstall needed):
+      </p>
+      <div class="ide-box">
+        <div class="ide-head"><span>Terminal Steps &amp; Verification Script (m02_lab.py)</span></div>
+<pre># Step 1 (PowerShell): Activate your existing venv
+# &amp; ".\.venv\Scripts\Activate.ps1"
+
+# Step 2: Create and run m02_lab.py to verify SVD pseudoinverse vs. naive inv()
+import numpy as np
+
+rng = np.random.default_rng(42)
+X = rng.normal(0, 1, size=(100, 3))
+# Create a nearly collinear 4th column (X[:, 0] + tiny 1e-7 noise)
+X_collinear = np.column_stack([X, X[:, 0] + 1e-7 * rng.normal(0, 1, 100)])
+true_w = np.array([2.0, -1.5, 0.5, 0.0])
+y = X_collinear @ true_w + rng.normal(0, 0.1, 100)
+
+w_ols   = np.linalg.inv(X_collinear.T @ X_collinear) @ X_collinear.T @ y
+w_ridge = np.linalg.solve(X_collinear.T @ X_collinear + 1.0 * np.eye(4), X_collinear.T @ y)
+
+print("Unregularized OLS weights (explodes on collinear cols):", np.round(w_ols, 2))
+print("Ridge (alpha=1.0) weights (stable &amp; bounded):        ", np.round(w_ridge, 2))</pre>
+      </div>
+    </div>
+
+    <div class="glass">
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.8rem; margin-bottom:1rem;">
+        <div class="quiz-filter">
+          <button class="chip-btn primary" onclick="filterQuiz('ALL', this)">All Questions</button>
+          <button class="chip-btn" onclick="filterQuiz('ENV', this)">venv, pip &amp; MATLAB (4)</button>
+          <button class="chip-btn" onclick="filterQuiz('OOP', this)">Python Core &amp; OOP (4)</button>
+          <button class="chip-btn" onclick="filterQuiz('LA', this)">Linear Algebra &amp; SVD (4)</button>
+          <button class="chip-btn" onclick="filterQuiz('ML', this)">Supervised ML &amp; Synthesis (4)</button>
+          <button class="chip-btn" onclick="filterQuiz('CUSTOM', this)">My Custom Questions</button>
+        </div>
+        <div style="font-family:var(--mono); font-size:0.88rem; color:var(--emerald);" id="quiz-score">Score: 0 / 16</div>
+      </div>
+
+      <div id="quiz-container"></div>
+    </div>
+
+    <div class="footer-nav">
+      <button class="chip-btn" onclick="goSlide(3)">&larr; Previous: 5 Tools + Labs</button>
+      <a class="chip-btn primary" href="../index.html">&check; Return to CE Mastery OS Hub</a>
+    </div>
+  </section>
+</main>
+
+<!-- KNOWLEDGE STUDIO DRAWER -->
+<div class="drawer-backdrop" id="studio-backdrop" onclick="toggleStudio(false)"></div>
+<aside class="studio-drawer" id="studio-drawer">
+  <div style="display:flex; justify-content:space-between; align-items:center;">
+    <div>
+      <div class="kicker">Local-First Knowledge Engine</div>
+      <h2 style="font-size:1.2rem; font-weight:800;">Module 02 Knowledge Studio</h2>
+    </div>
+    <button class="chip-btn" onclick="toggleStudio(false)">&times; Close</button>
+  </div>
+
+  <div style="background:var(--card); border:1px solid var(--border); border-radius:12px; padding:1rem;">
+    <h4 style="color:var(--cyan); font-family:var(--mono); font-size:0.8rem; margin-bottom:0.55rem;">1. Add Deep-Dive Note / Proof / Code Block</h4>
+    <div style="display:flex; flex-direction:column; gap:0.5rem;">
+      <select id="kb-slide">
+        <option value="0">Target: Slide 01 (venv, pip &amp; MATLAB)</option>
+        <option value="1">Target: Slide 02 (Python Core &amp; OOP)</option>
+        <option value="2">Target: Slide 03 (Linear Algebra &amp; ML)</option>
+        <option value="3">Target: Slide 04 (5 Tools &amp; Labs)</option>
+      </select>
+      <input type="text" id="kb-title" placeholder="Section Title..." />
+      <textarea id="kb-body" rows="4" placeholder="Detailed explanation, textbook summary, or derivation..."></textarea>
+      <textarea id="kb-code" rows="3" placeholder="Optional code snippet..."></textarea>
+      <button class="chip-btn primary" onclick="addCustomBlock()">+ Save Knowledge Block</button>
+    </div>
+  </div>
+
+  <div style="background:var(--card); border:1px solid var(--border); border-radius:12px; padding:1rem;">
+    <h4 style="color:var(--amber); font-family:var(--mono); font-size:0.8rem; margin-bottom:0.55rem;">2. Add Custom Quiz Question</h4>
+    <div style="display:flex; flex-direction:column; gap:0.45rem;">
+      <input type="text" id="cq-prompt" placeholder="Question prompt..." />
+      <input type="text" id="cq-o0" placeholder="Option A" />
+      <input type="text" id="cq-o1" placeholder="Option B" />
+      <input type="text" id="cq-o2" placeholder="Option C" />
+      <input type="text" id="cq-o3" placeholder="Option D" />
+      <select id="cq-ans">
+        <option value="0">Correct: Option A</option>
+        <option value="1">Correct: Option B</option>
+        <option value="2">Correct: Option C</option>
+        <option value="3">Correct: Option D</option>
+      </select>
+      <input type="text" id="cq-exp" placeholder="Explanation..." />
+      <button class="chip-btn primary" onclick="addCustomQuestion()">+ Add Question</button>
+    </div>
+  </div>
+
+  <div style="background:var(--card); border:1px solid var(--border); border-radius:12px; padding:1rem;">
+    <h4 style="color:var(--emerald); font-family:var(--mono); font-size:0.8rem; margin-bottom:0.55rem;">3. Sync With GitHub (Export / Import JSON)</h4>
+    <div style="display:flex; gap:0.5rem; flex-wrap:wrap;">
+      <button class="chip-btn" onclick="exportKB()">&#11015; Export module_02_kb.json</button>
+      <label class="chip-btn" style="cursor:pointer;">
+        &#11014; Import JSON
+        <input type="file" accept=".json" style="display:none;" onchange="importKB(event)" />
+      </label>
+    </div>
+  </div>
+</aside>
+
+<script>
+  const STORAGE_KEY = "ce_mastery_m02_kb_v1";
+  let userKB = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{"blocks":[],"questions":[]}');
+
+  function toggleStudio(open) {
+    document.getElementById("studio-backdrop").classList.toggle("open", open);
+    document.getElementById("studio-drawer").classList.toggle("open", open);
+  }
+
+  function goSlide(idx) {
+    document.querySelectorAll(".slide-btn").forEach((b, i) => b.classList.toggle("active", i === idx));
+    document.querySelectorAll(".slide").forEach((s, i) => s.classList.toggle("active", i === idx));
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }
+
+  function esc(str) {
+    return String(str).replace(/[&<>'"]/g, t => ({'&':'&amp;','<':'&lt;','>':'&gt;',"'":'&#39;','"':'&quot;'}[t]));
+  }
+
+  function renderCustomBlocks() {
+    for (let s = 0; s < 4; s++) {
+      const zone = document.getElementById(`custom-zone-${s}`);
+      if (!zone) continue;
+      const items = userKB.blocks.filter(b => parseInt(b.slide, 10) === s);
+      zone.innerHTML = items.map(b => `
+        <div class="custom-note-card">
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:0.4rem;">
+            <span style="font-family:var(--mono); font-size:0.72rem; color:var(--violet);">CUSTOM KNOWLEDGE BLOCK</span>
+            <button class="chip-btn" style="padding:0.2rem 0.5rem; font-size:0.7rem;" onclick="deleteBlock(${b.id})">Delete</button>
+          </div>
+          <h3 style="color:#fff; font-size:1.02rem; margin-bottom:0.45rem;">${esc(b.title)}</h3>
+          <p style="font-size:0.86rem; color:#e2e8f0; white-space:pre-line;">${esc(b.body)}</p>
+          ${b.code ? `<div class="ide-box"><div class="ide-head"><span>user_snippet</span></div><pre>${esc(b.code)}</pre></div>` : ""}
+        </div>
+      `).join("");
+    }
+  }
+
+  function addCustomBlock() {
+    const slide = document.getElementById("kb-slide").value;
+    const title = document.getElementById("kb-title").value.trim();
+    const body = document.getElementById("kb-body").value.trim();
+    const code = document.getElementById("kb-code").value.trim();
+    if (!title || !body) return alert("Enter title and explanation.");
+    userKB.blocks.push({ id: Date.now(), slide, title, body, code });
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(userKB));
+    document.getElementById("kb-title").value = "";
+    document.getElementById("kb-body").value = "";
+    document.getElementById("kb-code").value = "";
+    renderCustomBlocks();
+    goSlide(parseInt(slide, 10));
+    toggleStudio(false);
+  }
+
+  function deleteBlock(id) {
+    userKB.blocks = userKB.blocks.filter(b => b.id !== id);
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(userKB));
+    renderCustomBlocks();
+  }
+
+  function addCustomQuestion() {
+    const q = document.getElementById("cq-prompt").value.trim();
+    const opts = [0,1,2,3].map(i => document.getElementById(`cq-o${i}`).value.trim());
+    const ans = parseInt(document.getElementById("cq-ans").value, 10);
+    const exp = document.getElementById("cq-exp").value.trim() || "Custom question.";
+    if (!q || opts.some(o => !o)) return alert("Fill in question and all 4 options.");
+    userKB.questions.push({ cat: "CUSTOM", q: `[Custom] ${q}`, opts, ans, exp });
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(userKB));
+    ["cq-prompt","cq-o0","cq-o1","cq-o2","cq-o3","cq-exp"].forEach(id => document.getElementById(id).value = "");
+    renderQuiz("ALL");
+    goSlide(4);
+    toggleStudio(false);
+  }
+
+  function exportKB() {
+    const blob = new Blob([JSON.stringify(userKB, null, 2)], { type: "application/json" });
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = "module_02_kb.json";
+    a.click();
+  }
+
+  function importKB(evt) {
+    const file = evt.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = e => {
+      try {
+        userKB = JSON.parse(e.target.result);
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(userKB));
+        renderCustomBlocks();
+        renderQuiz("ALL");
+        alert("Imported!");
+      } catch { alert("Invalid JSON."); }
+    };
+    reader.readAsText(file);
+  }
+
+  let hasOutlier = true;
+  function runRidgeSim(toggleOutlier = false) {
+    if (toggleOutlier) hasOutlier = !hasOutlier;
+    const alpha = parseFloat(document.getElementById("ridge-alpha").value);
+    const pts = [
+      {x: 1, y: 2.1}, {x: 2, y: 3.9}, {x: 3, y: 6.2}, {x: 4, y: 7.8},
+      {x: 5, y: 10.1}, {x: 6, y: 11.9}, {x: 7, y: 14.2}
+    ];
+    if (hasOutlier) pts.push({x: 8, y: 2.5});
+
+    const n = pts.length;
+    const mx = pts.reduce((s, p) => s + p.x, 0) / n;
+    const my = pts.reduce((s, p) => s + p.y, 0) / n;
+    const num = pts.reduce((s, p) => s + (p.x - mx) * (p.y - my), 0);
+    const den = pts.reduce((s, p) => s + Math.pow(p.x - mx, 2), 0);
+
+    const wOls = num / den;
+    const bOls = my - wOls * mx;
+
+    const wRidge = num / (den + alpha);
+    const bRidge = my - wRidge * mx;
+
+    document.getElementById("ridge-readout").textContent =
+      `α = ${alpha} • OLS Slope = ${wOls.toFixed(2)} • Ridge Slope = ${wRidge.toFixed(2)} (True = 2.00)`;
+
+    const mapX = x => 50 + (x / 9) * 720;
+    const mapY = y => 215 - (y / 18) * 180;
+
+    const dots = pts.map((p, idx) => {
+      const isOut = hasOutlier && idx === pts.length - 1;
+      return `<circle cx="${mapX(p.x)}" cy="${mapY(p.y)}" r="${isOut ? 7 : 5}" fill="${isOut ? '#f59e0b' : '#e2e8f0'}" />`;
+    }).join("");
+
+    document.getElementById("ridge-svg").innerHTML = `
+      <line x1="50" y1="215" x2="770" y2="215" stroke="#334155" />
+      <line x1="50" y1="25" x2="50" y2="215" stroke="#334155" />
+      <line x1="${mapX(0)}" y1="${mapY(bOls)}" x2="${mapX(8.5)}" y2="${mapY(bOls + wOls * 8.5)}" stroke="#f43f5e" stroke-width="2" stroke-dasharray="6,4" />
+      <line x1="${mapX(0)}" y1="${mapY(bRidge)}" x2="${mapX(8.5)}" y2="${mapY(bRidge + wRidge * 8.5)}" stroke="#38bdf8" stroke-width="3" />
+      ${dots}
+    `;
+  }
+
+  const BASE_QUESTIONS = [
+    {
+      cat: "ENV",
+      q: "1. What is actually stored inside a Python venv folder, and why does activating it NOT require reinstalling Python?",
+      opts: [
+        "It holds pyvenv.cfg pointing to your existing global Python interpreter plus an isolated site-packages/ folder for libraries",
+        "It downloads and compiles a brand-new Python OS kernel from scratch",
+        "It stores your code on GitHub servers automatically",
+        "It converts Python files into MATLAB .m scripts"
+      ],
+      ans: 0,
+      exp: "A venv simply redirects PATH to an isolated site-packages directory while reusing your already-installed base Python binary."
+    },
+    {
+      cat: "ENV",
+      q: "2. How do you reuse an existing virtual environment located in Project A when working inside a brand-new Project B folder?",
+      opts: [
+        "Run Project A's Activate.ps1 (or select its python.exe in VS Code Interpreter) while your terminal is inside Project B",
+        "Run the Python Windows installer a second time inside Project B",
+        "Copy-paste C:\\Windows\\System32 into Project B",
+        "Delete site-packages and reinstall pip"
+      ],
+      ans: 0,
+      exp: "Any terminal or IDE can point to an existing venv's python.exe/Activate script regardless of which working directory holds your source files."
+    },
+    {
+      cat: "ENV",
+      q: "3. Which statement accurately contrasts MATLAB and Python/NumPy?",
+      opts: [
+        "MATLAB uses 1-based indexing and commercial licensing, whereas Python uses 0-based indexing and open-source production libraries",
+        "Python uses 1-based indexing and cannot multiply matrices",
+        "MATLAB is built into every Linux kernel by default",
+        "Matplotlib cannot create subplots"
+      ],
+      ans: 0,
+      exp: "MATLAB starts indexing at 1 (A(1,1)), whereas Python/NumPy starts at 0 (A[0,0]) to align with C/hardware memory offsets."
+    },
+    {
+      cat: "ENV",
+      q: "4. What happens under the hood when you execute pip install scikit-learn inside an active venv?",
+      opts: [
+        "pip resolves dependencies on PyPI, downloads pre-compiled wheel (.whl) binaries, and unpacks them into that venv's Lib/site-packages/",
+        "pip modifies your computer's BIOS settings",
+        "pip uploads your local code to PyPI",
+        "pip installs libraries into C:\\Program Files\\MATLAB"
+      ],
+      ans: 0,
+      exp: "Wheels (.whl) contain pre-built C/Cython extensions and Python modules unpacked directly into the active environment's site-packages."
+    },
+    {
+      cat: "OOP",
+      q: "5. What is the difference between a is b and a == b in Python?",
+      opts: [
+        "is checks whether both variables point to the exact same memory address (id), while == compares object values via __eq__",
+        "is compares floating-point numbers while == compares strings",
+        "They are completely identical in every case",
+        "is is deprecated in Python 3"
+      ],
+      ans: 0,
+      exp: "Two separate lists [1, 2] and [1, 2] have equal value (a == b is True) but live at different memory addresses (a is b is False)."
+    },
+    {
+      cat: "OOP",
+      q: "6. Why do generator expressions (x*x for x in stream) use O(1) memory compared to list comprehensions [x*x for x in stream]?",
+      opts: [
+        "Generators compute and yield one element lazily on demand instead of materializing all N results in RAM at once",
+        "Generators compress integers into 1 bit",
+        "List comprehensions store data on the hard drive",
+        "Generators skip odd numbers"
+      ],
+      ans: 0,
+      exp: "Generators implement the iterator protocol (__next__), holding only current loop state in memory."
+    },
+    {
+      cat: "OOP",
+      q: "7. Which Python dunder method is invoked when you write C = A @ B between two matrix objects?",
+      opts: ["__matmul__", "__mul__", "__getitem__", "__repr__"],
+      ans: 0,
+      exp: "PEP 465 introduced the @ matrix multiplication operator, mapped to __matmul__."
+    },
+    {
+      cat: "OOP",
+      q: "8. Why do Scikit-Learn estimators inherit from a common base class implementing .fit(X, y) and .predict(X)?",
+      opts: [
+        "Polymorphism: pipelines and cross-validation utilities can swap any model seamlessly through a unified interface",
+        "Because Python forbids standalone functions",
+        "To make models run in 1-based MATLAB indexing",
+        "To disable garbage collection"
+      ],
+      ans: 0,
+      exp: "Polymorphic interfaces decouple orchestration code (pipelines, GridSearchCV) from specific model internals."
+    },
+    {
+      cat: "LA",
+      q: "9. In Principal Component Analysis (PCA) via eigendecomposition of covariance matrix Σ = Q Λ Qᵀ, what do the eigenvalues λᵢ represent?",
+      opts: [
+        "The amount of dataset variance captured along each orthogonal principal eigenvector direction",
+        "The number of rows in X",
+        "The HTTP status code of the server",
+        "The learning rate of gradient descent"
+      ],
+      ans: 0,
+      exp: "Sorting eigenvectors by descending eigenvalue λ₁ ≥ λ₂ ≥ ... identifies the orthogonal axes carrying the maximum signal variance."
+    },
+    {
+      cat: "LA",
+      q: "10. Why is Singular Value Decomposition (A = U Σ Vᵀ) preferred over explicit matrix inversion when features are collinear?",
+      opts: [
+        "SVD works on any rectangular or rank-deficient matrix and safely zeroes out tiny singular values in the pseudoinverse",
+        "SVD only works on 2×2 integer matrices",
+        "Explicit matrix inversion runs in O(1) time",
+        "SVD ignores floating-point numbers"
+      ],
+      ans: 0,
+      exp: "Collinear columns make XᵀX singular (det = 0); SVD isolates zero singular values without dividing by zero."
+    },
+    {
+      cat: "LA",
+      q: "11. Why should you call np.linalg.solve(A, b) instead of np.linalg.inv(A) @ b?",
+      opts: [
+        "solve() uses direct LU/Cholesky factorization with ~2.5x fewer FLOPs and significantly higher numerical accuracy",
+        "inv() is removed in NumPy 2.0",
+        "solve() works only on strings",
+        "inv() returns a Python dictionary"
+      ],
+      ans: 0,
+      exp: "Computing the full inverse matrix explicitly is slower and magnifies floating-point rounding error."
+    },
+    {
+      cat: "LA",
+      q: "12. If X has shape (500, 12) and y has shape (500,), what is the shape of Xᵀ X in the Normal Equation?",
+      opts: ["(12, 12)", "(500, 500)", "(500, 12)", "(12, 1)"],
+      ans: 0,
+      exp: "(12 × 500) multiplied by (500 × 12) yields a square symmetric (12 × 12) Gram matrix."
+    },
+    {
+      cat: "ML",
+      q: "13. How does adding Ridge L2 regularization (+ αI) fix an ill-conditioned OLS problem (XᵀX + αI)w = Xᵀy?",
+      opts: [
+        "It adds α > 0 to every diagonal eigenvalue, guaranteeing strict positive-definiteness and shrinking unstable weight variance",
+        "It deletes all outliers from X automatically",
+        "It sets all weights to infinity",
+        "It converts regression into K-means clustering"
+      ],
+      ans: 0,
+      exp: "Shifting eigenvalues from λᵢ to λᵢ + α prevents division by near-zero eigenvalues when predictors are correlated."
+    },
+    {
+      cat: "ML",
+      q: "14. In the Bias-Variance tradeoff, increasing Ridge penalty α from 0 toward a large value generally causes:",
+      opts: [
+        "Model variance to decrease while bias slightly increases (smoother, less overfit predictions)",
+        "Both bias and variance to become zero",
+        "Training error to always drop to zero",
+        "The number of features d to double"
+      ],
+      ans: 0,
+      exp: "Penalizing large weight magnitudes constrains model flexibility, trading a small increase in bias for a large drop in variance."
+    },
+    {
+      cat: "ML",
+      q: "15. [Synthesis] Which of the 5 recommended tools lets you inspect how C/C++ matrix loops compile into AVX2 SIMD assembly instructions?",
+      opts: ["Compiler Explorer (godbolt.org)", "Wokwi", "Submarine Cable Map", "DB Fiddle"],
+      ans: 0,
+      exp: "Compiler Explorer maps source lines directly to compiled x86/ARM assembly and vector instructions."
+    },
+    {
+      cat: "ML",
+      q: "16. [Synthesis] You have 50 collinear sensors streaming into a Python microservice. Which pipeline extracts top-3 orthogonal features safely?",
+      opts: [
+        "Center X via X - X.mean(axis=0), compute U, S, Vt = np.linalg.svd(X, full_matrices=False), and project X @ Vt[:3].T",
+        "Invert X directly with np.linalg.inv(X)",
+        "Use a 1-based MATLAB loop in Python",
+        "Reinstall Python before every HTTP request"
+      ],
+      ans: 0,
+      exp: "Centering followed by truncated SVD projects correlated 50D telemetry onto its top-3 orthogonal principal axes cleanly."
+    }
+  ];
+
+  let score = 0;
+  const answered = new Set();
+
+  function allQuestions() { return BASE_QUESTIONS.concat(userKB.questions || []); }
+
+  function renderQuiz(filter = "ALL") {
+    const container = document.getElementById("quiz-container");
+    const fullList = allQuestions();
+    const list = filter === "ALL" ? fullList : fullList.filter(q => q.cat === filter);
+    document.getElementById("quiz-score").textContent = `Score: ${score} / ${fullList.length}`;
+    if (!list.length) {
+      container.innerHTML = `<p style="color:var(--muted); font-size:0.86rem;">No custom questions yet. Use <strong>+ Knowledge Studio</strong> to add your own!</p>`;
+      return;
+    }
+    container.innerHTML = list.map(item => {
+      const gIdx = fullList.indexOf(item);
+      return `
+        <div class="q-card">
+          <div class="q-meta"><span>TOPIC // ${item.cat}</span><span>Q#${gIdx + 1}</span></div>
+          <div class="q-text">${esc(item.q)}</div>
+          <div class="opt-grid">
+            ${item.opts.map((opt, oIdx) => `
+              <button class="opt-btn" id="q-${gIdx}-o-${oIdx}" onclick="answerQ(${gIdx}, ${oIdx})">${esc(opt)}</button>
+            `).join("")}
+          </div>
+          <div class="q-exp" id="exp-${gIdx}">${esc(item.exp)}</div>
+        </div>
+      `;
+    }).join("");
+  }
+
+  function filterQuiz(cat, btn) {
+    document.querySelectorAll(".quiz-filter .chip-btn").forEach(b => b.classList.remove("primary"));
+    btn.classList.add("primary");
+    renderQuiz(cat);
+  }
+
+  function answerQ(qIdx, oIdx) {
+    if (answered.has(qIdx)) return;
+    answered.add(qIdx);
+    const fullList = allQuestions();
+    const q = fullList[qIdx];
+    const chosenBtn = document.getElementById(`q-${qIdx}-o-${oIdx}`);
+    const rightBtn = document.getElementById(`q-${qIdx}-o-${q.ans}`);
+    if (oIdx === q.ans) { chosenBtn.classList.add("correct"); score++; }
+    else { chosenBtn.classList.add("wrong"); rightBtn.classList.add("correct"); }
+    document.getElementById(`exp-${qIdx}`).style.display = "block";
+    document.getElementById("quiz-score").textContent = `Score: ${score} / ${fullList.length}`;
+  }
+
+  renderCustomBlocks();
+  runRidgeSim(false);
+  renderQuiz("ALL");
+</script>
+</body>
+</html>
