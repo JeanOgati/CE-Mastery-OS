@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>Module 01 [Deep Edition] // Vectorized Compute, Welford Probability, O(1) Ring Buffers & Wire Protocols</title>
+<title>Module 01 [Complete Textbook Edition] // Python Runtime, Memory, Probability, O(1) Algorithms & Wire Protocols</title>
 <style>
   :root {
     --bg: #060911;
@@ -43,24 +43,24 @@
     backdrop-filter: blur(16px);
     background: rgba(6, 9, 17, 0.92);
     border-bottom: 1px solid var(--border);
-    padding: 0.8rem 1.75rem;
+    padding: 0.8rem 1.6rem;
     display: flex;
     flex-wrap: wrap;
     justify-content: space-between;
     align-items: center;
-    gap: 0.85rem;
+    gap: 0.75rem;
     position: sticky;
     top: 0;
     z-index: 50;
   }
-  .brand-title { font-weight: 800; font-size: 1.02rem; letter-spacing: -0.02em; }
-  .brand-sub { font-family: var(--mono); font-size: 0.7rem; color: var(--amber); }
+  .brand-title { font-weight: 800; font-size: 1.0rem; letter-spacing: -0.02em; }
+  .brand-sub { font-family: var(--mono); font-size: 0.68rem; color: var(--amber); }
 
   .slide-nav {
     display: flex;
-    gap: 0.35rem;
+    gap: 0.3rem;
     background: rgba(15, 23, 42, 0.95);
-    padding: 0.3rem;
+    padding: 0.28rem;
     border-radius: 10px;
     border: 1px solid var(--border);
     overflow-x: auto;
@@ -70,9 +70,9 @@
     border: 1px solid transparent;
     color: var(--muted);
     font-family: var(--mono);
-    font-size: 0.72rem;
+    font-size: 0.7rem;
     font-weight: 600;
-    padding: 0.42rem 0.78rem;
+    padding: 0.4rem 0.7rem;
     border-radius: 7px;
     cursor: pointer;
     white-space: nowrap;
@@ -85,20 +85,20 @@
     border-color: var(--glow);
   }
 
-  .actions-bar { display: flex; gap: 0.5rem; align-items: center; }
+  .actions-bar { display: flex; gap: 0.45rem; align-items: center; }
   .chip-btn {
     background: var(--card);
     border: 1px solid var(--border);
     color: var(--text);
     font-family: var(--mono);
-    font-size: 0.74rem;
-    padding: 0.44rem 0.82rem;
+    font-size: 0.72rem;
+    padding: 0.42rem 0.78rem;
     border-radius: 8px;
     cursor: pointer;
     text-decoration: none;
     display: inline-flex;
     align-items: center;
-    gap: 0.38rem;
+    gap: 0.35rem;
     transition: 0.18s;
   }
   .chip-btn:hover { border-color: var(--amber); color: var(--amber); }
@@ -116,29 +116,29 @@
   }
 
   main {
-    max-width: 1420px;
+    max-width: 1440px;
     width: 100%;
     margin: 0 auto;
-    padding: 1.65rem 1.75rem 3.5rem;
+    padding: 1.6rem 1.75rem 3.5rem;
     flex: 1;
   }
   .slide { display: none; animation: fadeIn 0.22s ease; }
   .slide.active { display: block; }
   @keyframes fadeIn { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: translateY(0); } }
 
-  .kicker { font-family: var(--mono); font-size: 0.74rem; color: var(--amber); text-transform: uppercase; letter-spacing: 0.08em; }
+  .kicker { font-family: var(--mono); font-size: 0.73rem; color: var(--amber); text-transform: uppercase; letter-spacing: 0.08em; }
   .title {
-    font-size: 1.75rem;
+    font-size: 1.72rem;
     font-weight: 800;
     letter-spacing: -0.03em;
-    margin: 0.2rem 0 1.2rem;
+    margin: 0.2rem 0 1.15rem;
     background: linear-gradient(90deg, #ffffff, #94a3b8);
     -webkit-background-clip: text;
     -webkit-text-fill-color: transparent;
   }
 
-  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 1.35rem; margin-bottom: 1.35rem; }
-  .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.15rem; margin-bottom: 1.35rem; }
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 1.3rem; margin-bottom: 1.3rem; }
+  .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.15rem; margin-bottom: 1.3rem; }
   @media (max-width: 1024px) { .grid-2, .grid-3 { grid-template-columns: 1fr; } }
 
   .glass {
@@ -150,29 +150,39 @@
     margin-bottom: 1.3rem;
   }
   .glass h3 { font-size: 1.04rem; margin-bottom: 0.7rem; color: var(--cyan); display: flex; align-items: center; gap: 0.5rem; }
-  .glass h4 { font-size: 0.9rem; margin: 0.85rem 0 0.4rem; color: var(--amber); font-family: var(--mono); }
+  .glass h4 { font-size: 0.88rem; margin: 0.85rem 0 0.4rem; color: var(--amber); font-family: var(--mono); }
 
   .proof-box {
     background: #04060c;
     border: 1px solid rgba(245, 158, 11, 0.35);
     border-left: 4px solid var(--amber);
     border-radius: 10px;
-    padding: 0.95rem 1.15rem;
+    padding: 0.92rem 1.12rem;
     font-family: var(--mono);
-    font-size: 0.82rem;
+    font-size: 0.8rem;
     color: #fde68a;
-    margin: 0.75rem 0;
+    margin: 0.72rem 0;
     line-height: 1.65;
+  }
+  .info-box {
+    background: rgba(56, 189, 248, 0.07);
+    border: 1px solid rgba(56, 189, 248, 0.3);
+    border-left: 4px solid var(--cyan);
+    border-radius: 10px;
+    padding: 0.82rem 1.02rem;
+    font-size: 0.83rem;
+    color: #e0f2fe;
+    margin: 0.72rem 0;
   }
   .warn-box {
     background: rgba(244, 63, 94, 0.08);
     border: 1px solid rgba(244, 63, 94, 0.35);
     border-left: 4px solid var(--rose);
     border-radius: 10px;
-    padding: 0.85rem 1.05rem;
-    font-size: 0.84rem;
+    padding: 0.82rem 1.02rem;
+    font-size: 0.83rem;
     color: #fecdd3;
-    margin: 0.75rem 0;
+    margin: 0.72rem 0;
   }
 
   .ide-box {
@@ -180,22 +190,22 @@
     border: 1px solid var(--border);
     border-radius: 10px;
     overflow: hidden;
-    margin: 0.75rem 0;
+    margin: 0.72rem 0;
   }
   .ide-head {
     background: #0f172a;
-    padding: 0.42rem 0.9rem;
+    padding: 0.4rem 0.88rem;
     font-family: var(--mono);
-    font-size: 0.71rem;
+    font-size: 0.7rem;
     color: var(--muted);
     border-bottom: 1px solid var(--border);
     display: flex;
     justify-content: space-between;
   }
   pre {
-    padding: 0.9rem 1.05rem;
+    padding: 0.88rem 1.02rem;
     font-family: var(--mono);
-    font-size: 0.78rem;
+    font-size: 0.77rem;
     color: #e2e8f0;
     overflow-x: auto;
     line-height: 1.52;
@@ -203,63 +213,68 @@
   .term-out {
     background: #020408;
     border-top: 1px dashed var(--border);
-    padding: 0.68rem 1.05rem;
+    padding: 0.65rem 1.02rem;
     font-family: var(--mono);
-    font-size: 0.75rem;
+    font-size: 0.74rem;
     color: var(--emerald);
   }
 
-  table { width: 100%; border-collapse: collapse; font-size: 0.82rem; margin: 0.5rem 0; }
-  th, td { padding: 0.62rem 0.75rem; text-align: left; border-bottom: 1px solid var(--border); vertical-align: top; }
-  th { font-family: var(--mono); font-size: 0.71rem; color: var(--amber); text-transform: uppercase; background: rgba(15,23,42,0.75); }
-  td code { font-family: var(--mono); color: var(--cyan); background: rgba(56,189,248,0.1); padding: 0.1rem 0.32rem; border-radius: 4px; }
+  table { width: 100%; border-collapse: collapse; font-size: 0.81rem; margin: 0.5rem 0; }
+  th, td { padding: 0.6rem 0.72rem; text-align: left; border-bottom: 1px solid var(--border); vertical-align: top; }
+  th { font-family: var(--mono); font-size: 0.7rem; color: var(--amber); text-transform: uppercase; background: rgba(15,23,42,0.75); }
+  td code { font-family: var(--mono); color: var(--cyan); background: rgba(56,189,248,0.1); padding: 0.1rem 0.3rem; border-radius: 4px; }
 
-  /* INTERACTIVE CONTROLS */
+  .tool-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 1rem 1.15rem;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 0.65rem;
+  }
+
   .sim-controls { display: flex; flex-wrap: wrap; gap: 1rem; align-items: center; margin-bottom: 1rem; }
   .sim-stat {
     background: var(--card);
     border: 1px solid var(--border);
     border-radius: 9px;
-    padding: 0.6rem 0.95rem;
+    padding: 0.58rem 0.92rem;
     font-family: var(--mono);
-    font-size: 0.8rem;
+    font-size: 0.79rem;
   }
   input[type="text"], textarea, select {
     background: #050811;
     border: 1px solid var(--border);
     color: var(--text);
     border-radius: 8px;
-    padding: 0.55rem 0.75rem;
+    padding: 0.52rem 0.72rem;
     font-family: var(--mono);
-    font-size: 0.8rem;
+    font-size: 0.79rem;
     width: 100%;
   }
-  input[type="text"]:focus, textarea:focus, select:focus {
-    outline: none;
-    border-color: var(--cyan);
-  }
 
-  /* QUIZ ENGINE */
-  .quiz-filter { display: flex; flex-wrap: wrap; gap: 0.45rem; margin-bottom: 1.15rem; }
+  .quiz-filter { display: flex; flex-wrap: wrap; gap: 0.42rem; margin-bottom: 1.1rem; }
   .q-card {
     background: var(--card);
     border: 1px solid var(--border);
     border-radius: 12px;
-    padding: 1.1rem 1.25rem;
-    margin-bottom: 0.95rem;
+    padding: 1.08rem 1.22rem;
+    margin-bottom: 0.92rem;
   }
-  .q-meta { font-family: var(--mono); font-size: 0.71rem; color: var(--violet); margin-bottom: 0.3rem; display: flex; justify-content: space-between; }
-  .q-text { font-weight: 600; font-size: 0.94rem; margin-bottom: 0.75rem; white-space: pre-line; }
-  .opt-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 0.5rem; }
+  .q-meta { font-family: var(--mono); font-size: 0.7rem; color: var(--violet); margin-bottom: 0.28rem; display: flex; justify-content: space-between; }
+  .q-text { font-weight: 600; font-size: 0.93rem; margin-bottom: 0.72rem; white-space: pre-line; }
+  .opt-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 0.48rem; }
   @media (max-width: 760px) { .opt-grid { grid-template-columns: 1fr; } }
   .opt-btn {
     background: #060a13;
     border: 1px solid var(--border);
     color: var(--text);
     text-align: left;
-    padding: 0.62rem 0.85rem;
+    padding: 0.6rem 0.82rem;
     border-radius: 8px;
-    font-size: 0.83rem;
+    font-size: 0.82rem;
     cursor: pointer;
     transition: 0.15s;
   }
@@ -267,17 +282,16 @@
   .opt-btn.correct { background: rgba(16, 185, 129, 0.18); border-color: var(--emerald); color: #a7f3d0; }
   .opt-btn.wrong { background: rgba(244, 63, 94, 0.18); border-color: var(--rose); color: #fecdd3; }
   .q-exp {
-    margin-top: 0.7rem;
-    padding: 0.68rem 0.88rem;
+    margin-top: 0.68rem;
+    padding: 0.65rem 0.85rem;
     border-radius: 8px;
     background: rgba(15, 23, 42, 0.92);
     border-left: 3px solid var(--cyan);
-    font-size: 0.82rem;
+    font-size: 0.81rem;
     color: var(--muted);
     display: none;
   }
 
-  /* KNOWLEDGE STUDIO DRAWER */
   .drawer-backdrop {
     position: fixed; inset: 0; background: rgba(0,0,0,0.68); backdrop-filter: blur(4px);
     display: none; z-index: 90;
@@ -298,7 +312,6 @@
     padding: 1.15rem 1.3rem;
     margin-bottom: 1.15rem;
   }
-
   .footer-nav {
     display: flex;
     justify-content: space-between;
@@ -312,31 +325,164 @@
 
 <header class="topbar">
   <div>
-    <div class="brand-title">MODULE 01 [DEEP EDITION] // MEMORY, WELFORD STATS, RING BUFFERS &amp; WIRE PROTOCOLS</div>
-    <div class="brand-sub">C-CONTIGUOUS STRIDES • FIRST-PRINCIPLES PROOFS • BITWISE O(1) DEQUE • TCP/HTTP/JSON</div>
+    <div class="brand-title">MODULE 01 [TEXTBOOK EDITION] // RUNTIME, PYTHON/OOP, NUMPY MEMORY, WELFORD STATS &amp; WIRE PROTOCOLS</div>
+    <div class="brand-sub">VENV/PIP &amp; MATLAB • FLUENT PYTHON &amp; OOP • C-STRIDES &amp; SIMD • PROOFS &amp; WELFORD • BITWISE RING &amp; HTTP</div>
   </div>
 
   <nav class="slide-nav">
-    <button class="slide-btn active" onclick="goSlide(0)">01 // MEMORY &amp; SIMD</button>
-    <button class="slide-btn" onclick="goSlide(1)">02 // PROOFS &amp; WELFORD</button>
-    <button class="slide-btn" onclick="goSlide(2)">03 // RING BUFFER &amp; WIRE</button>
-    <button class="slide-btn" onclick="goSlide(3)">04 // DUAL LABS</button>
-    <button class="slide-btn" onclick="goSlide(4)">05 // MASTERY BANK (24+)</button>
+    <button class="slide-btn active" onclick="goSlide(0)">01 // ENV, PYTHON &amp; OOP</button>
+    <button class="slide-btn" onclick="goSlide(1)">02 // NUMPY MEMORY &amp; SIMD</button>
+    <button class="slide-btn" onclick="goSlide(2)">03 // PROOFS &amp; WELFORD</button>
+    <button class="slide-btn" onclick="goSlide(3)">04 // RING BUFFER &amp; WIRE</button>
+    <button class="slide-btn" onclick="goSlide(4)">05 // 5 TOOLS + LABS</button>
+    <button class="slide-btn" onclick="goSlide(5)">06 // ASSIGNMENT &amp; QUIZ</button>
   </nav>
 
   <div class="actions-bar">
     <button class="chip-btn studio" onclick="toggleStudio(true)">+ Knowledge Studio</button>
-    <a class="chip-btn" href="../index.html">← Hub</a>
+    <a class="chip-btn" href="../index.html">&larr; Hub</a>
   </div>
 </header>
 
 <main>
   <!-- ===================================================================== -->
-  <!-- SLIDE 01: PYTHON INTERNALS, C-STRIDES, SIMD & BROADCASTING            -->
+  <!-- SLIDE 01: LITERATURE TOC, VENV/PIP, MATLAB, PYTHON BASICS & FULL OOP  -->
   <!-- ===================================================================== -->
   <section class="slide active" id="slide-0">
-    <div class="kicker">Pillar 01 // Systems-Level Python &amp; NumPy Memory Architecture</div>
-    <h1 class="title">Byte-Level Memory Layout, Stride Arithmetic, SIMD &amp; Broadcasting</h1>
+    <div class="kicker">Chapter 01 // Canonical Literature TOC &amp; Python Execution Architecture</div>
+    <h1 class="title">The Complete "What / Why / Where / How / Why Not" of Environments, Python Core &amp; OOP</h1>
+
+    <!-- CANONICAL LITERATURE TOC SUMMARY -->
+    <div class="glass">
+      <h3>0. Canonical Textbooks &amp; Papers Synthesized in Module 01 (TOC Map)</h3>
+      <table>
+        <thead>
+          <tr><th>Reference Work</th><th>Relevant Chapters / Sections</th><th>Core Engineering Takeaways Embedded Here</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><strong>CPython Internals</strong> (Anthony Shaw)</td><td>Ch. 2–4 (Compiler, Bytecode, Memory Management)</td><td>Why <code>PyFloatObject</code> consumes 24 bytes on the heap, reference counting, and pointer-chasing cache misses.</td></tr>
+          <tr><td><strong>Fluent Python</strong> (Luciano Ramalho)</td><td>Ch. 1–3, 11–13 (Data Model, Sequences, OOP &amp; Protocols)</td><td><code>is</code> vs <code>==</code> memory identity, generator expressions ($O(1)$ RAM), dunder methods (<code>__matmul__</code>, <code>__repr__</code>), and ABC polymorphism.</td></tr>
+          <tr><td><strong>All of Statistics</strong> (Larry Wasserman)</td><td>Ch. 3–5 (Expectation, Variance, Convergence &amp; Covariance)</td><td>Algebraic variance proof, $\sigma/\sqrt{k}$ standard error, Bessel's $(N-1)$ correction, and Welford's IEEE-754 stable algorithm.</td></tr>
+          <tr><td><strong>CLRS / Sedgewick</strong> (Algorithms)</td><td>Ch. 3 &amp; 10 (Asymptotic Complexity &amp; Elementary Data Structures)</td><td>$O(1)$ deterministic ring buffers, power-of-2 bitwise modulo masks, and CPU L1 cache line spatial locality.</td></tr>
+          <tr><td><strong>Kurose &amp; Ross</strong> (Computer Networking)</td><td>Ch. 2 &amp; 3 (Application Layer HTTP &amp; Transport Layer TCP)</td><td>TCP byte-stream framing via <code>Content-Length</code>, idempotency keys, and REST/JSON status codes (<code>201</code> vs <code>422</code>).</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- VENV, PIP & MATLAB -->
+    <div class="grid-2">
+      <div class="glass">
+        <h3>1. What Is a <code>venv</code>, What Does <code>pip install</code> Do, and How Do You Reconnect?</h3>
+        <p style="font-size:0.84rem; color:var(--muted); margin-bottom:0.6rem;">
+          <strong>What a <code>venv</code> actually is:</strong> It is NOT a second installation of Python. It is a lightweight folder containing <code>pyvenv.cfg</code> (pointing to your one global Python binary), <code>Scripts/Activate.ps1</code> (or <code>bin/activate</code>), and an isolated <code>Lib/site-packages/</code> directory.
+        </p>
+        <p style="font-size:0.84rem; color:var(--muted); margin-bottom:0.6rem;">
+          <strong>Why NOT install globally?</strong> Different projects require conflicting package versions (e.g., <code>numpy==1.24</code> vs <code>2.1</code>). Isolating <code>site-packages/</code> prevents breaking system tools. When you run <code>pip install numpy</code>, <code>pip</code> downloads a pre-compiled binary wheel (<code>.whl</code>) from PyPI and unpacks its C extensions into the active environment's <code>site-packages/</code>.
+        </p>
+        <div class="ide-box">
+          <div class="ide-head"><span>PowerShell // Reconnect an Existing venv in ANY New Project (Zero Reinstall)</span></div>
+<pre># 1. Navigate into any brand-new project folder
+cd "D:\A NEW UNI STUDENT\Another_Project"
+
+# 2. Point directly to your existing venv's activation script
+&amp; "D:\A NEW UNI STUDENT\CE_Mastery-OS\.venv\Scripts\Activate.ps1"
+
+# 3. Confirm Python binary and library path
+python -c "import sys, numpy; print(sys.executable); print(numpy.__file__)"</pre>
+          <div class="term-out">(.venv) PS D:\A NEW UNI STUDENT\Another_Project&gt;<br>D:\A NEW UNI STUDENT\CE_Mastery-OS\.venv\Scripts\python.exe</div>
+        </div>
+      </div>
+
+      <div class="glass">
+        <h3>2. What Is MATLAB vs. Python + NumPy/Matplotlib?</h3>
+        <table>
+          <thead>
+            <tr><th>Feature</th><th>MATLAB (Matrix Laboratory)</th><th>Python + NumPy / Matplotlib</th></tr>
+          </thead>
+          <tbody>
+            <tr><td><strong>Indexing</strong></td><td><strong>1-based:</strong> <code>A(1,1)</code> is element 1.</td><td><strong>0-based:</strong> <code>A[0,0]</code> is element 1 (matches C/hardware offsets).</td></tr>
+            <tr><td><strong>Licensing &amp; Ecosystem</strong></td><td>Proprietary commercial license ($2,000+); strong in Simulink &amp; control theory.</td><td>100% Free &amp; Open-Source; powers PyTorch, FastAPI web servers, Docker &amp; edge Linux.</td></tr>
+            <tr><td><strong>Plotting Paradigms</strong></td><td>Stateful global cursor: <code>subplot(2,1,1); plot(x,y);</code></td><td>Supports both MATLAB-style (<code>plt.subplot</code>) AND explicit Object-Oriented handles (<code>fig, ax = plt.subplots()</code>).</td></tr>
+          </tbody>
+        </table>
+
+        <h4>Python Core Syntax &amp; Memory Mechanics (The Whys)</h4>
+        <table>
+          <thead>
+            <tr><th>Syntax</th><th>Internal Mechanism</th><th>Why Use / Why Not</th></tr>
+          </thead>
+          <tbody>
+            <tr><td><code>a is b</code> vs <code>a == b</code></td><td><code>is</code> checks RAM address (<code>id(a)==id(b)</code>); <code>==</code> calls <code>__eq__</code>.</td><td>Use <code>is None</code>; never use <code>is</code> for numbers/strings!</td></tr>
+            <tr><td><code>(x*x for x in seq)</code></td><td><strong>Generator expression:</strong> yields 1 item lazily via <code>__next__</code>.</td><td><strong>$O(1)$ RAM</strong> vs. $O(n)$ RAM for list comprehensions <code>[...]</code>.</td></tr>
+            <tr><td><code>with open(...) as f:</code></td><td>Context manager: guarantees <code>__exit__()</code> closes resources on crash.</td><td>Prevents file-descriptor and socket leaks.</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- FULL OOP EXAMPLE -->
+    <div class="glass">
+      <h3>3. Object-Oriented Programming (OOP) in Action: Encapsulation, Inheritance, Polymorphism &amp; Dunders</h3>
+      <p style="font-size:0.84rem; color:var(--muted);">
+        In Python, classes bundle state (<code>self._buffer</code>) with behavior (methods) and hook into native operators via <strong>dunder (double-underscore) methods</strong> (<code>__len__</code>, <code>__repr__</code>, <code>__call__</code>). Below is an extensible OOP signal processor hierarchy:
+      </p>
+      <div class="ide-box">
+        <div class="ide-head"><span>oop_signal_processor.py</span><span>ABC • Inheritance • Polymorphism • Dunder Methods</span></div>
+<pre>from abc import ABC, abstractmethod
+from collections import deque
+
+class StreamFilter(ABC):
+    """Abstract Base Class enforcing a unified .update() interface."""
+    def __init__(self, window_size: int):
+        if window_size &lt; 1:
+            raise ValueError("window_size must be &gt;= 1")
+        self._k = window_size
+        self._buf = deque(maxlen=window_size)
+
+    @abstractmethod
+    def update(self, value: float) -&gt; float:
+        pass
+
+    def __len__(self) -&gt; int:
+        return len(self._buf)          # Enables len(filter_obj)
+
+    def __repr__(self) -&gt; str:
+        return f"{self.__class__.__name__}(k={self._k}, current_len={len(self)})"
+
+class MovingAverageFilter(StreamFilter):
+    """Concrete subclass implementing O(1) running-sum smoothing."""
+    def __init__(self, window_size: int):
+        super().__init__(window_size)  # Calls parent constructor
+        self._running_sum = 0.0
+
+    def update(self, value: float) -&gt; float:
+        if len(self._buf) == self._k:
+            self._running_sum -= self._buf[0]
+        self._buf.append(value)
+        self._running_sum += value
+        return self._running_sum / len(self._buf)
+
+f = MovingAverageFilter(window_size=3)
+outputs = [round(f.update(x), 2) for x in [10.0, 20.0, 30.0, 40.0]]
+print(f, "-&gt; Outputs:", outputs)</pre>
+        <div class="term-out">MovingAverageFilter(k=3, current_len=3) -&gt; Outputs: [10.0, 15.0, 20.0, 30.0]</div>
+      </div>
+    </div>
+
+    <div id="custom-zone-0"></div>
+
+    <div class="footer-nav">
+      <a class="chip-btn" href="../index.html">&larr; Master Control Centre</a>
+      <button class="chip-btn primary" onclick="goSlide(1)">Next: NumPy Byte Strides, SIMD &amp; Broadcasting &rarr;</button>
+    </div>
+  </section>
+
+  <!-- ===================================================================== -->
+  <!-- SLIDE 02: PYTHON INTERNALS, C-STRIDES, SIMD & BROADCASTING            -->
+  <!-- ===================================================================== -->
+  <section class="slide" id="slide-1">
+    <div class="kicker">Chapter 02 // Systems-Level Python &amp; NumPy Memory Architecture</div>
+    <h1 class="title">Byte-Level Memory Layout, Stride Arithmetic, SIMD &amp; Broadcasting Traps</h1>
 
     <div class="grid-2">
       <div class="glass">
@@ -350,29 +496,29 @@
 
         <h4>Exact Stride Addressing Formula (How NumPy Finds Element [i, j])</h4>
         <div class="proof-box">
-          Memory_Address(A[i, j]) = Base_Ptr + (i · strides[0]) + (j · strides[1])<br><br>
+          Memory_Address(A[i, j]) = Base_Ptr + (i &middot; strides[0]) + (j &middot; strides[1])<br><br>
           Example: Matrix A of shape (4, 3), dtype=float64 (8 bytes/item):<br>
-          • Row-major (C-order): strides = (3 × 8, 8) = (24 bytes, 8 bytes)<br>
-          • Transpose A.T:       strides = (8 bytes, 24 bytes)  [ZERO-COPY VIEW!]<br>
-          • Slicing A[::2, :]:   strides = (48 bytes, 8 bytes)  [ZERO-COPY VIEW!]
+          &bull; Row-major (C-order): strides = (3 &times; 8, 8) = (24 bytes, 8 bytes)<br>
+          &bull; Transpose A.T:       strides = (8 bytes, 24 bytes)  [ZERO-COPY VIEW!]<br>
+          &bull; Slicing A[::2, :]:   strides = (48 bytes, 8 bytes)  [ZERO-COPY VIEW!]
         </div>
       </div>
 
       <div class="glass">
-        <h3>2. Formal Broadcasting Rules &amp; Zero-Copy Traps</h3>
+        <h3>2. Formal Broadcasting Rules &amp; Classic NumPy Shape Traps</h3>
         <p style="font-size:0.86rem; color:var(--muted); margin-bottom:0.65rem;">
           When operating on two arrays <code>A</code> and <code>B</code>, NumPy aligns their <code>.shape</code> tuples from <strong>right to left</strong>. Two dimensions are compatible if and only if:
-          (a) they are equal, OR (b) one of them is <code>1</code> (which is stretched virtually by setting its stride to <code>0 bytes</code>—no RAM is duplicated!).
+          (a) they are equal, OR (b) one of them is <code>1</code> (stretched virtually by setting its stride to <code>0 bytes</code>—zero RAM duplicated!).
         </p>
         <table>
           <thead>
-            <tr><th>Array A Shape</th><th>Array B Shape</th><th>Output Shape</th><th>Stride / Memory Behavior</th></tr>
+            <tr><th>Expression / Shape Pair</th><th>Resulting Shape / Output</th><th>Why It Works or Fails</th></tr>
           </thead>
           <tbody>
-            <tr><td><code>(4, 3)</code></td><td><code>(3,)</code> &rarr; <code>(1, 3)</code></td><td><code>(4, 3)</code></td><td>B's axis-0 stride becomes <code>0</code>; repeats across all 4 rows.</td></tr>
-            <tr><td><code>(4, 1)</code></td><td><code>(1, 3)</code></td><td><code>(4, 3)</code></td><td>Outer-product grid without allocating intermediate copies.</td></tr>
-            <tr><td><code>(4, 3)</code></td><td><code>(4,)</code> &rarr; <code>(1, 4)</code></td><td><strong>ValueError</strong></td><td>Trailing dims <code>3 != 4</code>; requires <code>B[:, np.newaxis]</code> &rarr; <code>(4, 1)</code>.</td></tr>
-            <tr><td><code>A = np.array([1,2])</code></td><td><code>A.T</code></td><td><code>(2,)</code></td><td><strong>Trap:</strong> Transposing a 1D array is a no-op! Use <code>A[:, None]</code> for <code>(2, 1)</code>.</td></tr>
+            <tr><td><code>np.array([1, 2]) + 5</code></td><td><code>(2,)</code> &rarr; <code>[6, 7]</code></td><td>Scalar <code>5</code> broadcasts across every element without a Python loop.</td></tr>
+            <tr><td><code>A:(2,) + B:(2, 1)</code></td><td><code>(2, 2)</code> matrix</td><td><code>(1, 2)</code> + <code>(2, 1)</code> stretches both axes into a 2&times;2 outer grid.</td></tr>
+            <tr><td><code>A = np.array([1,2]); A.T</code></td><td><code>(2,)</code> (Still 1D!)</td><td><strong>Trap:</strong> Transposing a 1D array is a no-op! Use <code>A[:, np.newaxis]</code> for <code>(2, 1)</code>.</td></tr>
+            <tr><td><code>A = np.arange(12).reshape(4,3)</code></td><td><code>A[1:3]</code> has shape <code>(2, 3)</code></td><td>Selects rows 1 and 2 (6 elements total) as a zero-copy view.</td></tr>
           </tbody>
         </table>
 
@@ -395,19 +541,19 @@ print("A[1, 0] after mutating C[0, 0]:", A[1, 0])</pre>
       </div>
     </div>
 
-    <div id="custom-zone-0"></div>
+    <div id="custom-zone-1"></div>
 
     <div class="footer-nav">
-      <a class="chip-btn" href="../index.html">&larr; Master Control Centre</a>
-      <button class="chip-btn primary" onclick="goSlide(1)">Next: First-Principles Proofs &amp; Welford's Algorithm &rarr;</button>
+      <button class="chip-btn" onclick="goSlide(0)">&larr; Previous: Env, Python &amp; OOP</button>
+      <button class="chip-btn primary" onclick="goSlide(2)">Next: First-Principles Proofs &amp; Welford's Algorithm &rarr;</button>
     </div>
   </section>
 
   <!-- ===================================================================== -->
-  <!-- SLIDE 02: FIRST-PRINCIPLES PROOFS & NUMERICAL STABILITY               -->
+  <!-- SLIDE 03: FIRST-PRINCIPLES PROOFS & NUMERICAL STABILITY               -->
   <!-- ===================================================================== -->
-  <section class="slide" id="slide-1">
-    <div class="kicker">Pillar 02 // Statistical Signal Theory &amp; Floating-Point Numerical Analysis</div>
+  <section class="slide" id="slide-2">
+    <div class="kicker">Chapter 03 // Statistical Signal Theory &amp; Floating-Point Numerical Analysis</div>
     <h1 class="title">First-Principles Variance Proofs, Catastrophic Cancellation &amp; Welford's Algorithm</h1>
 
     <div class="grid-2">
@@ -418,28 +564,28 @@ print("A[1, 0] after mutating C[0, 0]:", A[1, 0])</pre>
         </p>
         <div class="proof-box">
           <strong>Proof 1 — Computational Variance Identity:</strong><br>
-          σ² = E[(X - μ)²] = E[X² - 2μX + μ²]<br>
-             = E[X²] - 2μ·E[X] + μ² = E[X²] - 2μ² + μ² = E[X²] - (E[X])²<br><br>
-          <strong>Proof 2 — Noise Reduction via Sample Mean (X̄ = (1/k) Σ Xᵢ):</strong><br>
-          Assuming independent, identically distributed (i.i.d.) noise Var(Xᵢ) = σ²:<br>
-          Var(X̄) = Var((1/k) Σ Xᵢ) = (1/k²) · Σ Var(Xᵢ) = (1/k²) · (k·σ²) = σ² / k<br>
-          &rArr; Standard Error: SD(X̄) = √(σ² / k) = σ / √k<br><br>
+          &sigma;&sup2; = E[(X - &mu;)&sup2;] = E[X&sup2; - 2&mu;X + &mu;&sup2;]<br>
+             = E[X&sup2;] - 2&mu;&middot;E[X] + &mu;&sup2; = E[X&sup2;] - 2&mu;&sup2; + &mu;&sup2; = E[X&sup2;] - (E[X])&sup2;<br><br>
+          <strong>Proof 2 — Noise Reduction via Sample Mean (X&#772; = (1/k) &Sigma; X&#7522;):</strong><br>
+          Assuming independent, identically distributed (i.i.d.) noise Var(X&#7522;) = &sigma;&sup2;:<br>
+          Var(X&#772;) = Var((1/k) &Sigma; X&#7522;) = (1/k&sup2;) &middot; &Sigma; Var(X&#7522;) = (1/k&sup2;) &middot; (k&middot;&sigma;&sup2;) = &sigma;&sup2; / k<br>
+          &rArr; Standard Error: SD(X&#772;) = &radic;(&sigma;&sup2; / k) = &sigma; / &radic;k<br><br>
           <strong>Proof 3 — Bessel's Correction (Why Sample Variance Divides by N - 1):</strong><br>
-          Using sample mean x̄ instead of true population mean μ underestimates variance<br>
-          by factor (N - 1)/N because Σ(xᵢ - x̄)² &le; Σ(xᵢ - μ)². Dividing by (N - 1)<br>
-          produces an unbiased estimator: E[s²] = σ² (in NumPy: np.var(x, ddof=1)).
+          Using sample mean x&#772; instead of true population mean &mu; underestimates variance<br>
+          by factor (N - 1)/N because &Sigma;(x&#7522; - x&#772;)&sup2; &le; &Sigma;(x&#7522; - &mu;)&sup2;. Dividing by (N - 1)<br>
+          produces an unbiased estimator: E[s&sup2;] = &sigma;&sup2; (in NumPy: np.var(x, ddof=1)).
         </div>
 
         <div class="warn-box">
           <strong>Numerical Stability Trap (Catastrophic Cancellation):</strong><br>
-          Never compute streaming variance via <code>(Σ xᵢ² / N) - (Σ xᵢ / N)²</code>! In IEEE-754 64-bit floating point (53 bits of significand &approx; 15–17 decimal digits), if prices hover around <code>100,000.00 ± 0.01</code>, <code>Σ xᵢ²</code> and <code>(Σ xᵢ)² / N</code> agree in their top 14 digits. Subtracting them wipes out precision and can even yield a <strong>negative variance</strong>!
+          Never compute streaming variance via <code>(&Sigma; x&#7522;&sup2; / N) - (&Sigma; x&#7522; / N)&sup2;</code>! In IEEE-754 64-bit floating point (53 bits of significand &approx; 15–17 decimal digits), if prices hover around <code>100,000.00 &plusmn; 0.01</code>, <code>&Sigma; x&#7522;&sup2;</code> and <code>(&Sigma; x&#7522;)&sup2; / N</code> agree in their top 14 digits. Subtracting them wipes out precision and can yield a <strong>negative variance</strong>!
         </div>
       </div>
 
       <div class="glass">
         <h3>2. Welford's O(1) Numerically Stable Online Variance &amp; Covariance</h3>
         <p style="font-size:0.85rem; color:var(--muted);">
-          <strong>Welford's Algorithm (1962)</strong> updates running mean $\mu_n$ and sum-of-squared-deviations $M_{2,n} = \sum_{i=1}^n (x_i - \mu_n)^2$ in a single pass using small deltas $(x_n - \mu_{n-1})$, completely eliminating catastrophic cancellation:
+          <strong>Welford's Algorithm (1962)</strong> updates running mean &mu;&#8345; and sum-of-squared-deviations M&#8322; in a single pass using small deltas (x&#8345; - &mu;&#8345;&#8331;&#8321;), completely eliminating catastrophic cancellation:
         </p>
         <div class="ide-box">
           <div class="ide-head"><span>welford_online_stats.py</span><span>O(1) Time • O(1) Space • IEEE-754 Safe</span></div>
@@ -452,7 +598,7 @@ class WelfordTracker:
         self.mean = 0.0
         self.M2 = 0.0
 
-    def update(self, x: float) -> tuple[float, float, float]:
+    def update(self, x: float):
         self.n += 1
         delta = x - self.mean
         self.mean += delta / self.n
@@ -479,33 +625,33 @@ print(f"NumPy   Std (ddof=1): {np.std(data, ddof=1):.6f}")</pre>
       </div>
     </div>
 
-    <div id="custom-zone-1"></div>
+    <div id="custom-zone-2"></div>
 
     <div class="footer-nav">
-      <button class="chip-btn" onclick="goSlide(0)">&larr; Previous: Memory &amp; SIMD</button>
-      <button class="chip-btn primary" onclick="goSlide(2)">Next: Bitwise Ring Buffers &amp; TCP/HTTP Wire Protocols &rarr;</button>
+      <button class="chip-btn" onclick="goSlide(1)">&larr; Previous: NumPy Memory &amp; SIMD</button>
+      <button class="chip-btn primary" onclick="goSlide(3)">Next: Bitwise Ring Buffers &amp; TCP/HTTP Wire Protocols &rarr;</button>
     </div>
   </section>
 
   <!-- ===================================================================== -->
-  <!-- SLIDE 03: ALGORITHMS, BITWISE RING BUFFERS & NETWORK WIRE PROTOCOLS   -->
+  <!-- SLIDE 04: ALGORITHMS, BITWISE RING BUFFERS & NETWORK WIRE PROTOCOLS   -->
   <!-- ===================================================================== -->
-  <section class="slide" id="slide-2">
-    <div class="kicker">Pillars 03 &amp; 04 // Low-Level Data Structures &amp; Network Stack Internals</div>
+  <section class="slide" id="slide-3">
+    <div class="kicker">Chapter 04 // Low-Level Data Structures &amp; Network Stack Internals</div>
     <h1 class="title">Power-of-2 Bitwise Ring Buffers &amp; TCP/IP &rarr; HTTP/JSON Wire Frames</h1>
 
     <div class="grid-2">
       <div class="glass">
         <h3>1. Hardware-Accelerated Ring Buffer (Modulo vs. Bitwise AND)</h3>
         <p style="font-size:0.85rem; color:var(--muted); margin-bottom:0.65rem;">
-          On microcontrollers (AVR/ARM Cortex-M) and ultra-low-latency trading engines, integer division/modulo (<code>idx % k</code>) takes <strong>15–40 CPU clock cycles</strong>. If you choose window capacity $k = 2^m$ (e.g., $k = 8, 16, 64, 1024$), wrapping the pointer reduces to a <strong>single-cycle bitwise AND</strong>: <code>(idx + 1) &amp; (k - 1)</code>.
+          On microcontrollers (AVR/ARM Cortex-M) and ultra-low-latency trading engines, integer division/modulo (<code>idx % k</code>) takes <strong>15–40 CPU clock cycles</strong>. If you choose window capacity k = 2&#7504; (e.g., k = 8, 16, 64, 1024), wrapping the pointer reduces to a <strong>single-cycle bitwise AND</strong>: <code>(idx + 1) &amp; (k - 1)</code>.
         </p>
         <table>
           <thead>
             <tr><th>Operation</th><th>Python <code>list.pop(0)</code></th><th><code>collections.deque</code></th><th>Power-of-2 Static Ring</th></tr>
           </thead>
           <tbody>
-            <tr><td>Push / Evict Time</td><td>$O(k)$ (shifts $k-1$ pointers)</td><td>$O(1)$ amortized</td><td><strong>$O(1)$ strict deterministic</strong></td></tr>
+            <tr><td>Push / Evict Time</td><td>O(k) (shifts k-1 pointers)</td><td>O(1) amortized</td><td><strong>O(1) strict deterministic</strong></td></tr>
             <tr><td>Wrap-Around Cost</td><td>N/A</td><td>C pointer dereference</td><td><strong>1 CPU cycle (<code>&amp; mask</code>)</strong></td></tr>
             <tr><td>Heap Allocations</td><td>Dynamic resize spikes</td><td>64-item C block allocs</td><td><strong>Zero heap allocs after init</strong></td></tr>
           </tbody>
@@ -563,20 +709,88 @@ X-Idempotency-Key: 9f8e7d6c-5b4a-3210
       </div>
     </div>
 
-    <div id="custom-zone-2"></div>
+    <div id="custom-zone-3"></div>
 
     <div class="footer-nav">
-      <button class="chip-btn" onclick="goSlide(1)">&larr; Previous: Proofs &amp; Welford</button>
-      <button class="chip-btn primary" onclick="goSlide(3)">Next: Dual Interactive Simulators &rarr;</button>
+      <button class="chip-btn" onclick="goSlide(2)">&larr; Previous: Proofs &amp; Welford</button>
+      <button class="chip-btn primary" onclick="goSlide(4)">Next: 5 Visual Tools + Dual Simulators &rarr;</button>
     </div>
   </section>
 
   <!-- ===================================================================== -->
-  <!-- SLIDE 04: DUAL INTERACTIVE LABS                                       -->
+  <!-- SLIDE 05: 5 VISUAL EXECUTION TOOLS + DUAL INTERACTIVE LABS            -->
   <!-- ===================================================================== -->
-  <section class="slide" id="slide-3">
-    <div class="kicker">Interactive Simulation Suite // Real-Time Signal + Memory Stride Lab</div>
-    <h1 class="title">Lab A: Welford Anomaly Detector &bull; Lab B: NumPy Stride &amp; Broadcast Inspector</h1>
+  <section class="slide" id="slide-4">
+    <div class="kicker">Interactive Simulation Suite // 5 External Inspection Tools + Live Sandboxes</div>
+    <h1 class="title">5 Tools to Observe Live Memory, Assembly &amp; Probability + Dual Simulators</h1>
+
+    <div class="grid-3">
+      <div class="tool-card">
+        <div>
+          <div class="kicker">01 // MEMORY &amp; REFERENCE TRACER</div>
+          <h3 style="color:#fff; font-size:0.98rem; margin:0.25rem 0;">Python Tutor (pythontutor.com)</h3>
+          <p style="font-size:0.8rem; color:var(--muted);">
+            Step line-by-line through Python OOP classes, list aliasing, and generator frames while watching live stack &amp; heap pointer arrows.
+          </p>
+        </div>
+        <a class="chip-btn" href="https://pythontutor.com/python-compiler.html" target="_blank">Open Python Tutor &#8599;</a>
+      </div>
+
+      <div class="tool-card">
+        <div>
+          <div class="kicker">02 // C/C++ TO SIMD ASSEMBLY</div>
+          <h3 style="color:#fff; font-size:0.98rem; margin:0.25rem 0;">Compiler Explorer (godbolt.org)</h3>
+          <p style="font-size:0.8rem; color:var(--muted);">
+            Inspect how <code>-O3</code> vectorizes contiguous array loops into AVX2/AVX-512 SIMD instructions vs. scalar pointer chasing.
+          </p>
+        </div>
+        <a class="chip-btn" href="https://godbolt.org" target="_blank">Open Compiler Explorer &#8599;</a>
+      </div>
+
+      <div class="tool-card">
+        <div>
+          <div class="kicker">03 // INTERACTIVE PROBABILITY LAB</div>
+          <h3 style="color:#fff; font-size:0.98rem; margin:0.25rem 0;">Seeing Theory (Brown Univ.)</h3>
+          <p style="font-size:0.8rem; color:var(--muted);">
+            Visual, interactive simulations of Expectation, Variance, Law of Large Numbers ($\sigma/\sqrt{k}$), and Central Limit Theorem.
+          </p>
+        </div>
+        <a class="chip-btn" href="https://seeing-theory.brown.edu" target="_blank">Open Seeing Theory &#8599;</a>
+      </div>
+
+      <div class="tool-card">
+        <div>
+          <div class="kicker">04 // DATA STRUCTURE ANIMATOR</div>
+          <h3 style="color:#fff; font-size:0.98rem; margin:0.25rem 0;">VisuAlgo (visualgo.net)</h3>
+          <p style="font-size:0.8rem; color:var(--muted);">
+            Animated execution traces of circular queues, hash tables, binary heaps, and Big-O operations synchronized with pseudocode.
+          </p>
+        </div>
+        <a class="chip-btn" href="https://visualgo.net/en/list" target="_blank">Open VisuAlgo &#8599;</a>
+      </div>
+
+      <div class="tool-card">
+        <div>
+          <div class="kicker">05 // CLOUD NOTEBOOK BENCHMARK</div>
+          <h3 style="color:#fff; font-size:0.98rem; margin:0.25rem 0;">Google Colab Pro</h3>
+          <p style="font-size:0.8rem; color:var(--muted);">
+            Benchmark 10-million-element Python loops vs. NumPy SIMD vectorization and Welford trackers on cloud CPUs/GPUs.
+          </p>
+        </div>
+        <a class="chip-btn" href="https://colab.research.google.com" target="_blank">Open Google Colab &#8599;</a>
+      </div>
+
+      <div class="tool-card" style="border-color:rgba(245,158,11,0.45);">
+        <div>
+          <div class="kicker">ZERO-SCREENSHOT AGENT ACCESS</div>
+          <h3 style="color:#fde68a; font-size:0.98rem; margin:0.25rem 0;">Antigravity @File + Gemini Live</h3>
+          <p style="font-size:0.8rem; color:var(--muted);">
+            Use <code>@modules/module_01.html</code> in Antigravity or Gemini Desktop (<code>Alt+Space</code>) / Live Screen Share to inspect code directly.
+          </p>
+        </div>
+        <button class="chip-btn studio" onclick="toggleStudio(true)">+ Add Custom Tool / Note</button>
+      </div>
+    </div>
 
     <!-- LAB A -->
     <div class="glass">
@@ -585,22 +799,22 @@ X-Idempotency-Key: 9f8e7d6c-5b4a-3210
         <div>
           <label style="font-family:var(--mono); font-size:0.72rem; color:var(--muted); display:block;">RING CAPACITY k (2^m)</label>
           <select id="sim-k" onchange="runSim()">
-            <option value="2">k = 2 (2¹)</option>
-            <option value="4">k = 4 (2²)</option>
-            <option value="8" selected>k = 8 (2³)</option>
-            <option value="16">k = 16 (2⁴)</option>
-            <option value="32">k = 32 (2⁵)</option>
+            <option value="2">k = 2 (2&sup1;)</option>
+            <option value="4">k = 4 (2&sup2;)</option>
+            <option value="8" selected>k = 8 (2&sup3;)</option>
+            <option value="16">k = 16 (2&sup4;)</option>
+            <option value="32">k = 32 (2&#8309;)</option>
           </select>
         </div>
         <div>
-          <label style="font-family:var(--mono); font-size:0.72rem; color:var(--muted); display:block;">NOISE STD DEV (σ)</label>
+          <label style="font-family:var(--mono); font-size:0.72rem; color:var(--muted); display:block;">NOISE STD DEV (&sigma;)</label>
           <input type="range" id="sim-sigma" min="1" max="12" value="4" oninput="runSim()" />
         </div>
         <div>
           <label style="font-family:var(--mono); font-size:0.72rem; color:var(--muted); display:block;">Z-SCORE ALERT THRESHOLD</label>
           <input type="range" id="sim-zthresh" min="1.5" max="4.0" step="0.1" value="2.5" oninput="runSim()" />
         </div>
-        <button class="chip-btn primary" onclick="runSim(true)">&#9889; Inject +4σ Spike &amp; Run</button>
+        <button class="chip-btn primary" onclick="runSim(true)">&#9889; Inject +4&sigma; Spike &amp; Run</button>
         <div class="sim-stat" id="sim-readout">k = 8 &bull; Raw &sigma; = 4.00</div>
       </div>
 
@@ -609,8 +823,8 @@ X-Idempotency-Key: 9f8e7d6c-5b4a-3210
       </div>
       <p style="font-size:0.81rem; color:var(--muted); margin-top:0.65rem;">
         <span style="color:var(--rose); font-weight:700;">&#9632; Red:</span> Raw stream &nbsp;|&nbsp;
-        <span style="color:var(--cyan); font-weight:700;">&#9632; Cyan:</span> $O(1)$ Ring Buffer Mean &nbsp;|&nbsp;
-        <span style="color:var(--amber); font-weight:700;">&#9679; Gold Ring:</span> Welford Z-Score Anomaly Triggered ($|z| &gt; z_{\text{thresh}}$).
+        <span style="color:var(--cyan); font-weight:700;">&#9632; Cyan:</span> O(1) Ring Buffer Mean &nbsp;|&nbsp;
+        <span style="color:var(--amber); font-weight:700;">&#9679; Gold Ring:</span> Welford Z-Score Anomaly Triggered (|z| &gt; z_thresh).
       </p>
     </div>
 
@@ -638,26 +852,62 @@ X-Idempotency-Key: 9f8e7d6c-5b4a-3210
       <div class="proof-box" id="bc-output"></div>
     </div>
 
-    <div id="custom-zone-3"></div>
+    <div id="custom-zone-4"></div>
 
     <div class="footer-nav">
-      <button class="chip-btn" onclick="goSlide(2)">&larr; Previous: Ring Buffer &amp; Wire</button>
-      <button class="chip-btn primary" onclick="goSlide(4)">Next: 24-Question Deep Mastery Bank &rarr;</button>
+      <button class="chip-btn" onclick="goSlide(3)">&larr; Previous: Ring Buffer &amp; Wire</button>
+      <button class="chip-btn primary" onclick="goSlide(5)">Next: Terminal Lab Assignment &amp; 24-Question Bank &rarr;</button>
     </div>
   </section>
 
   <!-- ===================================================================== -->
-  <!-- SLIDE 05: 24-QUESTION DEEP MASTERY BANK + CUSTOM QUESTIONS            -->
+  <!-- SLIDE 06: HANDS-ON TERMINAL ASSIGNMENT + 24-QUESTION MASTERY BANK     -->
   <!-- ===================================================================== -->
-  <section class="slide" id="slide-4">
-    <div class="kicker">Mastery Verification // Deep Internals, Proofs, Code Tracing &amp; Custom Bank</div>
-    <h1 class="title">Module 01 Deep Quiz Bank (24 Core + Your Custom Questions)</h1>
+  <section class="slide" id="slide-5">
+    <div class="kicker">Milestone Verification // Hands-On Terminal Lab + 24-Question Bank</div>
+    <h1 class="title">Module 01 Terminal Assignment &amp; Deep Mastery Quiz Bank</h1>
+
+    <div class="glass">
+      <h3>Milestone Lab Assignment: Run &amp; Benchmark Memory Strides, Loop vs. SIMD &amp; Welford Stability</h3>
+      <p style="font-size:0.84rem; color:var(--muted); margin-bottom:0.6rem;">
+        Save this as <code>m01_benchmark.py</code> inside <code>D:\A NEW UNI STUDENT\CE_Mastery-OS</code>, activate your existing <code>.venv</code>, and run it in PowerShell to observe the exact hardware speedups and numerical stability proofs yourself:
+      </p>
+      <div class="ide-box">
+        <div class="ide-head"><span>PowerShell + m01_benchmark.py // Run &amp; Observe</span></div>
+<pre># Terminal Command (reuse existing venv without reinstalling anything):
+# &amp; ".\.venv\Scripts\Activate.ps1"; python m01_benchmark.py
+
+import time
+import numpy as np
+
+N = 2_000_000
+py_list = list(range(N))
+np_arr  = np.arange(N, dtype=np.float64)
+
+# 1. Benchmark Python Loop vs. NumPy SIMD Vectorization
+t0 = time.perf_counter()
+py_res = [x * 2.5 + 1.0 for x in py_list]
+t_py = time.perf_counter() - t0
+
+t0 = time.perf_counter()
+np_res = np_arr * 2.5 + 1.0
+t_np = time.perf_counter() - t0
+
+print(f"Python List Loop: {t_py*1000:.2f} ms | NumPy SIMD: {t_np*1000:.2f} ms | Speedup: {t_py/t_np:.1f}x")
+
+# 2. Prove Zero-Copy Strides on 2D Matrix
+M = np.arange(12, dtype=np.float64).reshape(4, 3)
+print("Original strides:", M.strides, "| Transposed strides:", M.T.strides, "| Shared RAM:", np.shares_memory(M, M.T))
+
+# 3. Challenge Exercise: Implement PowerOfTwoRingFilter(power=4) and verify Z-score &gt; 3 alert!</pre>
+      </div>
+    </div>
 
     <div class="glass">
       <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.8rem; margin-bottom:1rem;">
         <div class="quiz-filter">
           <button class="chip-btn primary" onclick="filterQuiz('ALL', this)">All Questions</button>
-          <button class="chip-btn" onclick="filterQuiz('NUMPY', this)">Memory &amp; NumPy (6)</button>
+          <button class="chip-btn" onclick="filterQuiz('NUMPY', this)">Env, OOP &amp; NumPy (6)</button>
           <button class="chip-btn" onclick="filterQuiz('PROB', this)">Proofs &amp; Welford (6)</button>
           <button class="chip-btn" onclick="filterQuiz('DSA', this)">Ring Buffers &amp; Big-O (6)</button>
           <button class="chip-btn" onclick="filterQuiz('CLOUD', this)">Wire Protocols &amp; Synthesis (6)</button>
@@ -670,38 +920,36 @@ X-Idempotency-Key: 9f8e7d6c-5b4a-3210
     </div>
 
     <div class="footer-nav">
-      <button class="chip-btn" onclick="goSlide(3)">&larr; Previous: Dual Labs</button>
+      <button class="chip-btn" onclick="goSlide(4)">&larr; Previous: 5 Tools + Dual Labs</button>
       <a class="chip-btn primary" href="../index.html">&check; Return to CE Mastery OS Hub</a>
     </div>
   </section>
 </main>
 
-<!-- ======================================================================= -->
-<!-- SLIDE-OVER KNOWLEDGE STUDIO DRAWER (USER EXPANDABLE KNOWLEDGE BASE)     -->
-<!-- ======================================================================= -->
+<!-- KNOWLEDGE STUDIO DRAWER -->
 <div class="drawer-backdrop" id="studio-backdrop" onclick="toggleStudio(false)"></div>
 <aside class="studio-drawer" id="studio-drawer">
   <div style="display:flex; justify-content:space-between; align-items:center;">
     <div>
       <div class="kicker">Local-First Knowledge Engine</div>
-      <h2 style="font-size:1.25rem; font-weight:800;">Module 01 Knowledge Studio</h2>
+      <h2 style="font-size:1.2rem; font-weight:800;">Module 01 Knowledge Studio</h2>
     </div>
     <button class="chip-btn" onclick="toggleStudio(false)">&times; Close</button>
   </div>
 
   <p style="font-size:0.8rem; color:var(--muted);">
-    Expand this module with your own textbook proofs, code snippets, or exam questions. Entries save immediately to your browser and can be exported as <code>module_01_kb.json</code> to commit into your GitHub repo.
+    Expand Module 01 with your own textbook proofs, code blocks, or exam questions. Saved automatically in <code>localStorage</code> and exportable to <code>module_01_kb.json</code>.
   </p>
 
-  <!-- ADD DEEP-DIVE BLOCK -->
   <div style="background:var(--card); border:1px solid var(--border); border-radius:12px; padding:1rem;">
-    <h4 style="color:var(--cyan); font-family:var(--mono); font-size:0.82rem; margin-bottom:0.6rem;">1. Add Deep-Dive Note / Proof / Code Block</h4>
-    <div style="display:flex; flex-direction:column; gap:0.55rem;">
+    <h4 style="color:var(--cyan); font-family:var(--mono); font-size:0.8rem; margin-bottom:0.55rem;">1. Add Deep-Dive Note / Proof / Code Block</h4>
+    <div style="display:flex; flex-direction:column; gap:0.5rem;">
       <select id="kb-slide">
-        <option value="0">Target: Slide 01 (Memory, Strides &amp; SIMD)</option>
-        <option value="1">Target: Slide 02 (Probability Proofs &amp; Welford)</option>
-        <option value="2">Target: Slide 03 (Ring Buffers &amp; Wire Protocols)</option>
-        <option value="3">Target: Slide 04 (Interactive Labs)</option>
+        <option value="0">Target: Slide 01 (Env, Python Core &amp; OOP)</option>
+        <option value="1">Target: Slide 02 (NumPy Memory, Strides &amp; SIMD)</option>
+        <option value="2">Target: Slide 03 (Probability Proofs &amp; Welford)</option>
+        <option value="3">Target: Slide 04 (Ring Buffers &amp; Wire Protocols)</option>
+        <option value="4">Target: Slide 05 (5 Tools &amp; Labs)</option>
       </select>
       <input type="text" id="kb-title" placeholder="Section Title (e.g., IEEE-754 Mantissa Bit Layout)" />
       <textarea id="kb-body" rows="4" placeholder="Detailed explanation, equations, or derivation..."></textarea>
@@ -710,10 +958,9 @@ X-Idempotency-Key: 9f8e7d6c-5b4a-3210
     </div>
   </div>
 
-  <!-- ADD CUSTOM QUIZ QUESTION -->
   <div style="background:var(--card); border:1px solid var(--border); border-radius:12px; padding:1rem;">
-    <h4 style="color:var(--amber); font-family:var(--mono); font-size:0.82rem; margin-bottom:0.6rem;">2. Add Custom Quiz Question</h4>
-    <div style="display:flex; flex-direction:column; gap:0.5rem;">
+    <h4 style="color:var(--amber); font-family:var(--mono); font-size:0.8rem; margin-bottom:0.55rem;">2. Add Custom Quiz Question</h4>
+    <div style="display:flex; flex-direction:column; gap:0.45rem;">
       <input type="text" id="cq-prompt" placeholder="Question prompt..." />
       <input type="text" id="cq-o0" placeholder="Option A" />
       <input type="text" id="cq-o1" placeholder="Option B" />
@@ -730,9 +977,8 @@ X-Idempotency-Key: 9f8e7d6c-5b4a-3210
     </div>
   </div>
 
-  <!-- EXPORT / IMPORT BACKUP -->
   <div style="background:var(--card); border:1px solid var(--border); border-radius:12px; padding:1rem;">
-    <h4 style="color:var(--emerald); font-family:var(--mono); font-size:0.82rem; margin-bottom:0.6rem;">3. Sync With GitHub (Export / Import JSON)</h4>
+    <h4 style="color:var(--emerald); font-family:var(--mono); font-size:0.8rem; margin-bottom:0.55rem;">3. Sync With GitHub (Export / Import JSON)</h4>
     <div style="display:flex; gap:0.5rem; flex-wrap:wrap;">
       <button class="chip-btn" onclick="exportKB()">&#11015; Export module_01_kb.json</button>
       <label class="chip-btn" style="cursor:pointer;">
@@ -745,7 +991,7 @@ X-Idempotency-Key: 9f8e7d6c-5b4a-3210
 </aside>
 
 <script>
-  const STORAGE_KEY = "ce_mastery_m01_kb_v2";
+  const STORAGE_KEY = "ce_mastery_m01_kb_v3";
   let userKB = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{"blocks":[],"questions":[]}');
 
   function toggleStudio(open) {
@@ -760,13 +1006,13 @@ X-Idempotency-Key: 9f8e7d6c-5b4a-3210
   }
 
   function escapeHTML(str) {
-    return str.replace(/[&<>'"]/g, tag => ({
+    return String(str).replace(/[&<>'"]/g, tag => ({
       '&': '&amp;', '<': '&lt;', '>': '&gt;', "'": '&#39;', '"': '&quot;'
     }[tag]));
   }
 
   function renderCustomBlocks() {
-    for (let s = 0; s < 4; s++) {
+    for (let s = 0; s < 5; s++) {
       const zone = document.getElementById(`custom-zone-${s}`);
       if (!zone) continue;
       const items = userKB.blocks.filter(b => parseInt(b.slide, 10) === s);
@@ -821,7 +1067,7 @@ X-Idempotency-Key: 9f8e7d6c-5b4a-3210
     localStorage.setItem(STORAGE_KEY, JSON.stringify(userKB));
     ["cq-prompt","cq-o0","cq-o1","cq-o2","cq-o3","cq-exp"].forEach(id => document.getElementById(id).value = "");
     renderQuiz("ALL");
-    goSlide(4);
+    goSlide(5);
     toggleStudio(false);
   }
 
@@ -882,8 +1128,6 @@ X-Idempotency-Key: 9f8e7d6c-5b4a-3210
     const anomalies = [];
     const buf = new Array(k).fill(0);
     let head = 0, count = 0, runningSum = 0;
-
-    // Welford tracker
     let wn = 0, wMean = 0, wM2 = 0;
 
     for (let i = 0; i < N; i++) {
@@ -891,14 +1135,12 @@ X-Idempotency-Key: 9f8e7d6c-5b4a-3210
       if (i === spikeIdx) val = 100 + 4.2 * sigma;
       raw.push(val);
 
-      // Ring buffer O(1) update
       runningSum += val - buf[head];
       buf[head] = val;
       head = (head + 1) & (k - 1);
       if (count < k) count++;
       filt.push(runningSum / count);
 
-      // Welford O(1) update
       wn++;
       const delta = val - wMean;
       wMean += delta / wn;
@@ -990,49 +1232,43 @@ X-Idempotency-Key: 9f8e7d6c-5b4a-3210
   // 24-QUESTION DEEP MASTERY BANK
   // =========================================================================
   const BASE_QUESTIONS = [
-    // NUMPY & MEMORY (6)
     {
       cat: "NUMPY",
-      q: "1. What are the exact C-order byte strides of a NumPy array created via np.zeros((5, 4), dtype=np.float64)?",
+      q: "1. How do you reconnect to an existing venv located in another project folder without reinstalling Python or pip?",
+      opts: [
+        "Activate that existing venv's Activate.ps1 script (or pick its python.exe in VS Code Select Interpreter) while inside your new folder",
+        "Run the Python Windows installer a second time inside the new folder",
+        "Delete site-packages and re-download every package",
+        "Convert your Python code into MATLAB .m files"
+      ],
+      ans: 0,
+      exp: "A venv only redirects PATH to an isolated site-packages directory while reusing your existing global Python interpreter."
+    },
+    {
+      cat: "NUMPY",
+      q: "2. What are the exact C-order byte strides of a NumPy array created via np.zeros((5, 4), dtype=np.float64)?",
       opts: ["(32, 8)", "(40, 8)", "(8, 32)", "(5, 4)"],
       ans: 0,
       exp: "Each float64 occupies 8 bytes. Stepping across 1 column moves 8 bytes (strides[1]=8); stepping down 1 row skips 4 columns = 4 × 8 = 32 bytes (strides[0]=32)."
     },
     {
       cat: "NUMPY",
-      q: "2. What happens in RAM when you execute B = A.T on a 2D NumPy matrix A?",
+      q: "3. What is the shape of np.array([1, 2]).T, and why is it a classic NumPy trap?",
       opts: [
-        "NumPy allocates a brand-new buffer and copies every element in transposed order",
-        "NumPy returns a zero-copy view sharing the same data buffer with swapped .strides",
-        "NumPy converts A into a Python list of lists",
-        "A is mutated in-place and its original shape is lost"
-      ],
-      ans: 1,
-      exp: "Transpose on a 2D ndarray is O(1) and zero-copy: it creates a new array header pointing to the exact same memory address with reversed strides."
-    },
-    {
-      cat: "NUMPY",
-      q: "3. Which broadcasting pair raises a ValueError in NumPy?",
-      opts: [
-        "Shape (4, 3) + Shape (3,)",
-        "Shape (4, 1) + Shape (1, 3)",
-        "Shape (4, 3) + Shape (4,)",
-        "Shape (2, 1, 5) + Shape (3, 5)"
-      ],
-      ans: 2,
-      exp: "Right-aligning (4, 3) and (4,) compares trailing dimensions 3 and 4. Since neither is 1 and 3 != 4, broadcasting fails unless reshaped to (4, 1)."
-    },
-    {
-      cat: "NUMPY",
-      q: "4. Why does mutating a slice C = A[1:3] also modify the original array A?",
-      opts: [
-        "Basic slicing returns a view pointing to the original C buffer (np.shares_memory(A, C) is True)",
-        "Python passes all variables by string reference",
-        "NumPy automatically links all variables with similar names",
-        "Slices are stored on the GPU"
+        "(2,) — transposing a 1D array is a no-op; use A[:, np.newaxis] to get shape (2, 1)",
+        "(2, 1) — transpose always converts 1D arrays into 2D columns",
+        "(1, 2) — transpose adds a leading axis",
+        "It raises a ValueError"
       ],
       ans: 0,
-      exp: "Basic slicing adjusts the offset pointer and strides without copying data. Use A[1:3].copy() when you need an independent array."
+      exp: "A 1D array has only one axis, so reversing its stride tuple leaves it unchanged as (2,). Use np.newaxis or .reshape(-1, 1) to add a second dimension."
+    },
+    {
+      cat: "NUMPY",
+      q: "4. If A = np.array([1, 2]) and B = np.array([[1], [2]]), what is the sum of all elements in (A + B)?",
+      opts: ["12", "6", "9", "ValueError"],
+      ans: 0,
+      exp: "Broadcasting (2,) and (2, 1) yields [[2, 3], [3, 4]], whose elements sum to 2 + 3 + 3 + 4 = 12."
     },
     {
       cat: "NUMPY",
@@ -1048,13 +1284,16 @@ X-Idempotency-Key: 9f8e7d6c-5b4a-3210
     },
     {
       cat: "NUMPY",
-      q: "6. Given A = np.arange(6).reshape(2, 3), what does A.sum(axis=1, keepdims=True).shape return?",
-      opts: ["(2,)", "(3,)", "(2, 1)", "(1, 3)"],
-      ans: 2,
-      exp: "Summing across axis=1 collapses columns into length 1 while keepdims=True preserves the 2D rank, yielding (2, 1)—ready for clean row-wise broadcasting!"
+      q: "6. Why do generator expressions (x*x for x in stream) use O(1) RAM compared to list comprehensions [x*x for x in stream]?",
+      opts: [
+        "Generators yield one element lazily on demand via __next__ instead of materializing all N results in memory at once",
+        "Generators compress floats into 1 bit",
+        "List comprehensions write to disk",
+        "Generators skip even indices"
+      ],
+      ans: 0,
+      exp: "Generators compile to lightweight state-machine iterators holding only current loop variables in RAM."
     },
-
-    // PROBABILITY & WELFORD (6)
     {
       cat: "PROB",
       q: "7. Why does Welford's online variance algorithm outperform the naive formula (Σ xᵢ² / N) - (Σ xᵢ / N)² in production systems?",
@@ -1107,8 +1346,6 @@ X-Idempotency-Key: 9f8e7d6c-5b4a-3210
       ans: 1,
       exp: "z = (29 - 20) / 3 = 9 / 3 = +3.0 standard deviations above the mean."
     },
-
-    // ALGORITHMS & RING BUFFERS (6)
     {
       cat: "DSA",
       q: "13. When a circular buffer has capacity k = 16 (a power of 2), which bitwise expression is mathematically identical to (head + 1) % 16?",
@@ -1166,8 +1403,6 @@ X-Idempotency-Key: 9f8e7d6c-5b4a-3210
       ans: 0,
       exp: "Hardware prefetchers predict sequential array addresses effortlessly, whereas linked-list nodes cause pointer-chasing cache stalls."
     },
-
-    // WIRE PROTOCOLS & SYNTHESIS (6)
     {
       cat: "CLOUD",
       q: "19. Why must an HTTP/1.1 POST request include an accurate Content-Length header when streaming over TCP?",
@@ -1293,7 +1528,6 @@ X-Idempotency-Key: 9f8e7d6c-5b4a-3210
     document.getElementById("quiz-score").textContent = `Score: ${score} / ${fullList.length}`;
   }
 
-  // Initialize everything on load
   renderCustomBlocks();
   runSim(false);
   calcBroadcast();
